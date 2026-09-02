@@ -10,7 +10,7 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  background: #f7f7f8;
+  background: #f5f8fc;
   color: #171717;
 }
 
@@ -361,6 +361,33 @@ input {
   font-weight: 700;
 }
 
+/* Loading */
+
+.loading-message {
+  border-radius: 18px 18px 4px 18px;
+  padding-bottom: 16px;
+}
+
+.loading-message .assistant-label {
+  margin-bottom: 0;
+}
+
+.loading-message .typing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 20px;
+  padding-top: 16px;
+}
+
+.loading-message .typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #999;
+  animation: typing 1s infinite ease-in-out;
+}
+
 .typing {
   display: flex;
   gap: 5px;
@@ -530,8 +557,6 @@ footer {
   letter-spacing: -0.01em;
 }
 
-/* Paragraphs */
-
 .response-content p {
   margin: 0 0 18px;
 }
@@ -539,8 +564,6 @@ footer {
 .response-content p:last-child {
   margin-bottom: 0;
 }
-
-/* Headings */
 
 .response-content h1,
 .response-content h2,
@@ -565,8 +588,6 @@ footer {
   margin: 22px 0 10px;
 }
 
-/* Lists */
-
 .response-content ul,
 .response-content ol {
   margin: 10px 0 20px;
@@ -582,8 +603,6 @@ footer {
   color: #777;
 }
 
-/* Nested lists */
-
 .response-content ul ul,
 .response-content ol ol,
 .response-content ul ol,
@@ -592,20 +611,14 @@ footer {
   margin-bottom: 5px;
 }
 
-/* Bold text */
-
 .response-content strong {
   color: #1d1d1d;
   font-weight: 700;
 }
 
-/* Italic */
-
 .response-content em {
   color: #555;
 }
-
-/* Inline code */
 
 .response-content code {
   padding: 3px 7px;
@@ -615,8 +628,6 @@ footer {
   font-family: monospace;
   font-size: 14px;
 }
-
-/* Code blocks */
 
 .response-content pre {
   margin: 18px 0;
@@ -632,16 +643,12 @@ footer {
   color: #fff;
 }
 
-/* Links */
-
 .response-content a {
   color: #222;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-/* Blockquotes */
 
 .response-content blockquote {
   margin: 18px 0;
@@ -650,8 +657,6 @@ footer {
   background: #f7f7f7;
   color: #555;
 }
-
-/* Horizontal separator */
 
 .response-content hr {
   margin: 24px 0;
@@ -716,3 +721,72 @@ footer {
   }
 }
 
+/* Provider unavailable message */
+
+.provider-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 20px 0;
+  padding: 15px 17px;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #555;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+/* Info icon */
+
+.provider-message-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border: 1px solid #b8c5d3;
+  border-radius: 50%;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Message content */
+
+.provider-message > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Main message */
+
+.provider-message strong {
+  display: block;
+  margin: 0;
+  color: #222;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+/* Supporting message */
+
+.provider-message p {
+  margin: 4px 0 5px;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .provider-message {
+    margin: 14px 18px 0;
+    padding: 13px 14px;
+  }
+}

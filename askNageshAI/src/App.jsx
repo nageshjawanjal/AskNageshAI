@@ -9,6 +9,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [provider, setProvider] = useState("gemini");
+  const [providerMessage, setProviderMessage] = useState("");
 
   const API_URL = import.meta.env.VITE_API_URL;
 
@@ -29,6 +30,7 @@ function App() {
     setLoading(true);
     setResponse("");
     setError("");
+    setProviderMessage("");
 
     // Clear input immediately after submit
     setMessage("");
@@ -58,6 +60,28 @@ function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleProviderChange = (e) => {
+    const selectedProvider = e.target.value;
+
+    if (selectedProvider === "xai") {
+      setProviderMessage(
+        "xAI Grok isn't available in this demo yet."
+      );
+
+      setProvider("gemini");
+      setResponse("");
+      setError("");
+      setLoading(false);
+
+      return;
+    }
+
+    setProvider(selectedProvider);
+    setProviderMessage("");
+    setResponse("");
+    setError("");
   };
 
   return (
@@ -115,11 +139,7 @@ function App() {
                 <select
                   id="llm"
                   value={provider}
-                  onChange={(e) => {
-                    setProvider(e.target.value);
-                    setResponse("");
-                    setError("");
-                  }}
+                  onChange={handleProviderChange}
                   disabled={loading}
                 >
                   <option value="gemini">Gemini</option>
@@ -133,6 +153,25 @@ function App() {
               </span>
             </div>
           </div>
+
+          {providerMessage && (
+            <div className="provider-message">
+              <div className="provider-message-icon">ⓘ</div>
+
+              <div>
+                <strong>
+                  xAI Grok isn't available in this demo yet.
+                </strong>
+
+                <p>
+                  Grok currently requires paid API access, so this
+                  provider is disabled for now.
+                </p>
+
+                <strong>Gemini is available and ready to use.</strong>
+              </div>
+            </div>
+          )}
 
           <div className="chat-body">
             {!submittedMessage && !response && !loading && !error && (
@@ -183,7 +222,7 @@ function App() {
 
             {/* Loading */}
             {loading && (
-              <div className="assistant-message">
+              <div className="assistant-message loading-message">
                 <div className="assistant-label">
                   <div className="small-avatar">N</div>
 
