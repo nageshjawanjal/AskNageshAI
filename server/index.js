@@ -21,6 +21,11 @@ const xai = new OpenAI({
   baseURL: "https://api.x.ai/v1",
 });
 
+// OpenAI client
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
 // Gemini client
 const gemini = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -104,7 +109,7 @@ app.post("/api/chat", async (req, res) => {
     // Validate provider
     // ===============================
 
-    if (!["gemini", "xai"].includes(provider)) {
+    if (!["gemini", "openai", "xai"].includes(provider)) {
       return res.status(400).json({
         error: "Invalid LLM provider",
       });
@@ -147,6 +152,44 @@ Instructions:
       return res.json({
         provider: "gemini",
         reply: response.text,
+      });
+    }
+
+    // ===============================
+    // OpenAI
+    // ===============================
+
+    if (provider === "openai") {
+      const response = await openai.responses.create({
+        model: "gpt-5.6-luna",
+        input: [
+          {
+            role: "system",
+            content:
+              "You are Ask Nagesh AI, a professional AI assistant for Nagesh Jaunjal's portfolio. Answer only using the provided resume context. Do not invent information.",
+          },
+          {
+            role: "user",
+            content: `
+CONTEXT:
+${context}
+
+USER QUESTION:
+${message}
+
+Instructions:
+- Answer using only the provided context.
+- Do not invent information.
+- If the information is not available in the context, say that you don't have that information.
+- Keep the answer professional and concise.
+`,
+          },
+        ],
+      });
+
+      return res.json({
+        provider: "openai",
+        reply: response.output_text,
       });
     }
 

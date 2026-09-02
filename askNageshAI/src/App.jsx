@@ -8,7 +8,7 @@ function App() {
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [provider, setProvider] = useState("gemini");
+  const [provider, setProvider] = useState("openai");
   const [providerMessage, setProviderMessage] = useState("");
 
   const API_URL = import.meta.env.VITE_API_URL;
@@ -18,6 +18,14 @@ function App() {
     "Tell me about Nagesh's current project",
     "What AI experience does Nagesh have?",
   ];
+
+  const getProviderName = () => {
+    if (provider === "gemini") return "Gemini";
+    if (provider === "openai") return "GPT";
+    if (provider === "xai") return "xAI Grok";
+
+    return provider;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -65,6 +73,7 @@ function App() {
   const handleProviderChange = (e) => {
     const selectedProvider = e.target.value;
 
+    // xAI is currently disabled
     if (selectedProvider === "xai") {
       setProviderMessage(
         "xAI Grok isn't available in this demo yet."
@@ -92,7 +101,9 @@ function App() {
 
           <div className="logo-text">
             <span className="logo-title">Ask Nagesh</span>
-            <span className="logo-subtitle">AI Portfolio Assistant</span>
+            <span className="logo-subtitle">
+              AI Portfolio Assistant
+            </span>
           </div>
         </div>
 
@@ -143,6 +154,7 @@ function App() {
                   disabled={loading}
                 >
                   <option value="gemini">Gemini</option>
+                  <option value="openai">GPT</option>
                   <option value="xai">xAI Grok</option>
                 </select>
               </div>
@@ -168,50 +180,61 @@ function App() {
                   provider is disabled for now.
                 </p>
 
-                <strong>Gemini is available and ready to use.</strong>
+                <strong>
+                  Gemini and GPT are available and ready to use.
+                </strong>
               </div>
             </div>
           )}
 
           <div className="chat-body">
-            {!submittedMessage && !response && !loading && !error && (
-              <div className="welcome">
-                <div className="welcome-icon">✦</div>
+            {!submittedMessage &&
+              !response &&
+              !loading &&
+              !error && (
+                <div className="welcome">
+                  <div className="welcome-icon">✦</div>
 
-                <h3>How can I help?</h3>
+                  <h3>How can I help?</h3>
 
-                <p>
-                  Ask anything about my professional experience,
-                  technical skills, or projects.
-                </p>
+                  <p>
+                    Ask anything about my professional experience,
+                    technical skills, or projects.
+                  </p>
 
-                <div className="suggestions">
-                  <button
-                    onClick={() =>
-                      setMessage("Tell me about Nagesh's experience")
-                    }
-                  >
-                    Tell me about your experience
-                  </button>
+                  <div className="suggestions">
+                    <button
+                      onClick={() =>
+                        setMessage(
+                          "Tell me about Nagesh's experience"
+                        )
+                      }
+                    >
+                      Tell me about your experience
+                    </button>
 
-                  <button
-                    onClick={() =>
-                      setMessage("What technologies does Nagesh work with?")
-                    }
-                  >
-                    What technologies do you use?
-                  </button>
+                    <button
+                      onClick={() =>
+                        setMessage(
+                          "What technologies does Nagesh work with?"
+                        )
+                      }
+                    >
+                      What technologies do you use?
+                    </button>
 
-                  <button
-                    onClick={() =>
-                      setMessage("Tell me about your AI projects")
-                    }
-                  >
-                    Tell me about your AI projects
-                  </button>
+                    <button
+                      onClick={() =>
+                        setMessage(
+                          "Tell me about your AI projects"
+                        )
+                      }
+                    >
+                      Tell me about your AI projects
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
             {/* User message */}
             {submittedMessage && (
@@ -228,9 +251,7 @@ function App() {
 
                   <div>
                     <span>Ask Nagesh AI</span>
-                    <small>
-                      {provider === "gemini" ? "Gemini" : "xAI Grok"}
-                    </small>
+                    <small>{getProviderName()}</small>
                   </div>
                 </div>
 
@@ -251,9 +272,7 @@ function App() {
 
                     <div>
                       <span>Ask Nagesh AI</span>
-                      <small>
-                        {provider === "gemini" ? "Gemini" : "xAI Grok"}
-                      </small>
+                      <small>{getProviderName()}</small>
                     </div>
                   </div>
 
@@ -276,7 +295,9 @@ function App() {
                         onClick={() => setMessage(question)}
                       >
                         <span>{question}</span>
-                        <span className="follow-up-arrow">→</span>
+                        <span className="follow-up-arrow">
+                          →
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -292,7 +313,10 @@ function App() {
             )}
           </div>
 
-          <form className="input-area" onSubmit={handleSubmit}>
+          <form
+            className="input-area"
+            onSubmit={handleSubmit}
+          >
             <input
               type="text"
               placeholder="Ask something about Nagesh..."
@@ -312,8 +336,8 @@ function App() {
         </section>
 
         <p className="disclaimer">
-          Ask Nagesh AI answers questions based on Nagesh's professional
-          information.
+          Ask Nagesh AI answers questions based on Nagesh's
+          professional information.
         </p>
       </main>
 

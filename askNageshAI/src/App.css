@@ -445,6 +445,7 @@ input {
   border: 1px solid #ddd;
   border-radius: 11px;
   outline: none;
+  color: black;
   background: #fafafa;
 }
 
