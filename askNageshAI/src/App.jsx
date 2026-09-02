@@ -9,6 +9,8 @@ function App() {
   const [error, setError] = useState("");
   const [provider, setProvider] = useState("gemini");
 
+  const API_URL = import.meta.env.VITE_API_URL;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -24,7 +26,7 @@ function App() {
     setMessage("");
 
     try {
-      const res = await fetch("http://localhost:5001/api/chat", {
+      const res = await fetch(`${API_URL}/api/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
