@@ -1,5 +1,7 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 require("dotenv").config();
 
 const fs = require("fs");
@@ -35,8 +37,18 @@ const gemini = new GoogleGenAI({
 // Middleware
 // ===============================
 
-app.use(cors());
-app.use(express.json());
+app.use(helmet());
+
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "https://ask-nagesh-ai.vercel.app/",
+    ],
+  })
+);
+
+app.use(express.json({ limit: "10kb" }));
 
 // ===============================
 // Health Check
@@ -88,10 +100,22 @@ function retrieveContext(query) {
 }
 
 // ===============================
+// Rate Limiting
+// ===============================
+
+const chatRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  message: {
+    error: "Too many requests. Please try again later.",
+  },
+});
+
+// ===============================
 // Chat API
 // ===============================
 
-app.post("/api/chat", async (req, res) => {
+app.post("/api/chat", chatRateLimiter, async (req, res) => {
   try {
     const { message, provider = "gemini" } = req.body;
 
@@ -99,9 +123,15 @@ app.post("/api/chat", async (req, res) => {
     // Validate message
     // ===============================
 
-    if (!message || !message.trim()) {
+    if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         error: "Message is required",
+      });
+    }
+    
+    if (message.length > 1000) {
+      return res.status(400).json({
+        error: "Message is too long. Please keep it under 1000 characters.",
       });
     }
 

@@ -64,7 +64,7 @@ function App() {
       setResponse(data.reply);
     } catch (err) {
       console.error(err);
-      setError("Unable to connect to the AI service.");
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
