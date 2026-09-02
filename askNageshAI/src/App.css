@@ -143,6 +143,14 @@ input {
   border-bottom: 1px solid #ededed;
 }
 
+/* FIX: Chat profile alignment */
+
+.chat-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .avatar,
 .small-avatar {
   display: grid;

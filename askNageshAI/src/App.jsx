@@ -4,6 +4,7 @@ import "./App.css";
 
 function App() {
   const [message, setMessage] = useState("");
+  const [submittedMessage, setSubmittedMessage] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -18,6 +19,7 @@ function App() {
 
     const userMessage = message.trim();
 
+    setSubmittedMessage(userMessage);
     setLoading(true);
     setResponse("");
     setError("");
@@ -127,7 +129,7 @@ function App() {
           </div>
 
           <div className="chat-body">
-            {!response && !loading && !error && (
+            {!submittedMessage && !response && !loading && !error && (
               <div className="welcome">
                 <div className="welcome-icon">✦</div>
 
@@ -167,10 +169,9 @@ function App() {
             )}
 
             {/* User message */}
-            {response && (
+            {submittedMessage && (
               <div className="message user-message">
-                {/* The message is cleared from the input after submit,
-                    but we keep the submitted question visible here. */}
+                {submittedMessage}
               </div>
             )}
 
