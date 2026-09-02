@@ -66,25 +66,176 @@ app.get("/", (req, res) => {
 // ===============================
 // Simple RAG Retrieval
 // ===============================
-
 function retrieveContext(query) {
   const filePath = path.join(__dirname, "data", "resume.md");
-
   const resume = fs.readFileSync(filePath, "utf-8");
 
-  const queryWords = query
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((word) => word.length > 2);
+  const normalizedQuery = query.toLowerCase();
 
-  const sections = resume.split("\n## ");
+  // Split resume into ## sections
+  const sections = resume
+    .split(/\n(?=\*\*## |## )/)
+    .map((section) => section.trim())
+    .filter(Boolean);
+
+  const sectionRules = {
+    experience: {
+      keywords: [
+        "experience",
+        "work",
+        "worked",
+        "working",
+        "company",
+        "companies",
+        "employer",
+        "employers",
+        "career",
+        "job",
+        "jobs",
+        "role",
+        "roles",
+        "current",
+        "currently",
+        "present",
+        "project",
+        "projects",
+      ],
+      headings: [
+        "professional experience",
+        "current role",
+        "previous experience",
+      ],
+    },
+
+    skills: {
+      keywords: [
+        "skill",
+        "skills",
+        "technology",
+        "technologies",
+        "tech",
+        "tools",
+        "framework",
+        "frameworks",
+        "library",
+        "libraries",
+        "frontend",
+        "backend",
+        "javascript",
+        "typescript",
+        "react",
+        "node",
+        "graphql",
+        "redux",
+        "zustand",
+      ],
+      headings: [
+        "technical skills",
+        "core skills",
+        "current technology stack",
+      ],
+    },
+
+    education: {
+      keywords: [
+        "education",
+        "degree",
+        "college",
+        "university",
+        "study",
+        "studied",
+        "qualification",
+        "qualifications",
+        "mca",
+        "bca",
+      ],
+      headings: ["education"],
+    },
+
+    ai: {
+      keywords: [
+        "ai",
+        "artificial intelligence",
+        "llm",
+        "genai",
+        "generative ai",
+        "copilot",
+        "prompt",
+        "prompting",
+      ],
+      headings: [
+        "ai and professional development",
+        "ai experience",
+      ],
+    },
+
+    languages: {
+      keywords: [
+        "language",
+        "languages",
+        "english",
+        "hindi",
+        "marathi",
+        "german",
+      ],
+      headings: ["languages"],
+    },
+
+    profile: {
+      keywords: [
+        "about",
+        "profile",
+        "summary",
+        "introduction",
+        "background",
+        "who",
+      ],
+      headings: ["professional profile"],
+    },
+  };
 
   const scoredSections = sections.map((section) => {
     const lowerSection = section.toLowerCase();
 
-    const score = queryWords.reduce((total, word) => {
-      return total + (lowerSection.includes(word) ? 1 : 0);
-    }, 0);
+    // Extract section heading
+    const headingMatch = lowerSection.match(
+      /(?:\*\*)?##\s+(.+?)(?:\*\*)?(?:\n|$)/
+    );
+
+    const heading = headingMatch
+      ? headingMatch[1].trim()
+      : "";
+
+    let score = 0;
+
+    for (const rule of Object.values(sectionRules)) {
+      const queryMatchesRule = rule.keywords.some((keyword) =>
+        normalizedQuery.includes(keyword)
+      );
+
+      if (!queryMatchesRule) {
+        continue;
+      }
+
+      // Strong match when the section heading matches the topic
+      if (
+        rule.headings.some((headingKeyword) =>
+          heading.includes(headingKeyword)
+        )
+      ) {
+        score += 10;
+      }
+
+      // Additional score for matching words inside the section
+      for (const keyword of rule.keywords) {
+        if (
+          normalizedQuery.includes(keyword) &&
+          lowerSection.includes(keyword)
+        ) {
+          score += 1;
+        }
+      }
+    }
 
     return {
       section,
@@ -97,9 +248,14 @@ function retrieveContext(query) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 
-  return relevantSections.length > 0
-    ? relevantSections.map((item) => item.section).join("\n## ")
-    : resume;
+  if (relevantSections.length > 0) {
+    return relevantSections
+      .map((item) => item.section)
+      .join("\n\n");
+  }
+
+  // If nothing relevant is found, return the full resume.
+  return resume;
 }
 
 // ===============================
@@ -179,7 +335,9 @@ ${message}
 
 Instructions:
 - Answer using only the provided context.
-- Do not invent information.
+- You may count, compare, summarize, and perform simple calculations using information in the context.
+- When the user asks for a count, list, total, or comparison, derive the answer from the provided context.
+- Do not invent information that is not present in the context.
 - If the information is not available in the context, say that you don't have that information.
 - Keep the answer professional and concise.
 `,
@@ -219,7 +377,9 @@ ${message}
 
 Instructions:
 - Answer using only the provided context.
-- Do not invent information.
+- You may count, compare, summarize, and perform simple calculations using information in the context.
+- When the user asks for a count, list, total, or comparison, derive the answer from the provided context.
+- Do not invent information that is not present in the context.
 - If the information is not available in the context, say that you don't have that information.
 - Keep the answer professional and concise.
 `,
@@ -257,7 +417,9 @@ ${message}
 
 Instructions:
 - Answer using only the provided context.
-- Do not invent information.
+- You may count, compare, summarize, and perform simple calculations using information in the context.
+- When the user asks for a count, list, total, or comparison, derive the answer from the provided context.
+- Do not invent information that is not present in the context.
 - If the information is not available in the context, say that you don't have that information.
 - Keep the answer professional and concise.
 `,
