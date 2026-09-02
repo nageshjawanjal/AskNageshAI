@@ -37,17 +37,20 @@ const gemini = new GoogleGenAI({
 // Middleware
 // ===============================
 
+// Security headers
 app.use(helmet());
 
+// CORS
 app.use(
   cors({
     origin: [
       "http://localhost:5173",
       "https://ask-nagesh-ai.vercel.app",
     ],
-  })
+  }),
 );
 
+// JSON body size limit
 app.use(express.json({ limit: "10kb" }));
 
 // ===============================
@@ -106,11 +109,12 @@ function retrieveContext(query) {
 const chatRateLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
   message: {
     error: "Too many requests. Please try again later.",
   },
 });
-
 
 // ===============================
 // Chat API
@@ -124,7 +128,11 @@ app.post("/api/chat", chatRateLimiter, async (req, res) => {
     // Validate message
     // ===============================
 
-    if (!message || typeof message !== "string" || !message.trim()) {
+    if (
+      !message ||
+      typeof message !== "string" ||
+      !message.trim()
+    ) {
       return res.status(400).json({
         error: "Message is required",
       });
@@ -132,9 +140,11 @@ app.post("/api/chat", chatRateLimiter, async (req, res) => {
 
     if (message.length > 1000) {
       return res.status(400).json({
-        error: "Message is too long. Please keep it under 1000 characters.",
+        error:
+          "Message is too long. Please keep it under 1000 characters.",
       });
     }
+
     // ===============================
     // Validate provider
     // ===============================
@@ -263,8 +273,9 @@ Instructions:
   } catch (error) {
     console.error("LLM API Error:", error);
 
-    res.status(500).json({
-      error: "Failed to get response from AI",
+    return res.status(500).json({
+      error:
+        "The AI service is temporarily unavailable. Please try again later.",
     });
   }
 });

@@ -44,6 +44,12 @@ function App() {
     setMessage("");
 
     try {
+      if (!API_URL) {
+        throw new Error(
+          "API URL is not configured. Please check the Vercel environment variable."
+        );
+      }
+
       const res = await fetch(`${API_URL}/api/chat`, {
         method: "POST",
         headers: {
@@ -55,16 +61,39 @@ function App() {
         }),
       });
 
-      const data = await res.json();
+      let data = {};
+
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(
+          `Server returned an invalid response (${res.status}).`
+        );
+      }
 
       if (!res.ok) {
-        throw new Error(data.error || "Something went wrong");
+        throw new Error(
+          data.error || `Request failed with status ${res.status}`
+        );
+      }
+
+      if (!data.reply) {
+        throw new Error("The AI returned an empty response.");
       }
 
       setResponse(data.reply);
     } catch (err) {
-      console.error(err);
-      setError(err.message || "Something went wrong. Please try again.");
+      console.error("Chat request failed:", err);
+
+      if (err instanceof TypeError) {
+        setError(
+          "Unable to connect to the AI service. Please check the backend URL or CORS configuration."
+        );
+      } else {
+        setError(
+          err.message || "Something went wrong. Please try again."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -93,6 +122,11 @@ function App() {
     setError("");
   };
 
+  const handleSuggestionClick = (question) => {
+    setMessage(question);
+    setError("");
+  };
+
   return (
     <div className="app">
       <header className="navbar">
@@ -101,6 +135,7 @@ function App() {
 
           <div className="logo-text">
             <span className="logo-title">Ask Nagesh</span>
+
             <span className="logo-subtitle">
               AI Portfolio Assistant
             </span>
@@ -121,9 +156,11 @@ function App() {
           </div>
 
           <h1>
-            Ask me
+            <span className="hero-title-main">Ask me</span>
             <br />
-            <span>anything about Nagesh.</span>
+            <span className="hero-title-muted">
+              anything about Nagesh.
+            </span>
           </h1>
 
           <p className="subtitle">
@@ -204,8 +241,9 @@ function App() {
 
                   <div className="suggestions">
                     <button
+                      type="button"
                       onClick={() =>
-                        setMessage(
+                        handleSuggestionClick(
                           "Tell me about Nagesh's experience"
                         )
                       }
@@ -214,8 +252,9 @@ function App() {
                     </button>
 
                     <button
+                      type="button"
                       onClick={() =>
-                        setMessage(
+                        handleSuggestionClick(
                           "What technologies does Nagesh work with?"
                         )
                       }
@@ -224,8 +263,9 @@ function App() {
                     </button>
 
                     <button
+                      type="button"
                       onClick={() =>
-                        setMessage(
+                        handleSuggestionClick(
                           "Tell me about your AI projects"
                         )
                       }
@@ -292,9 +332,12 @@ function App() {
                       <button
                         key={question}
                         type="button"
-                        onClick={() => setMessage(question)}
+                        onClick={() =>
+                          handleSuggestionClick(question)
+                        }
                       >
                         <span>{question}</span>
+
                         <span className="follow-up-arrow">
                           →
                         </span>
