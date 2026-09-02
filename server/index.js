@@ -50,7 +50,7 @@ app.use(
   }),
 );
 
-// JSON body size limit
+// JSON body size limit 10kb
 app.use(express.json({ limit: "10kb" }));
 
 // ===============================
