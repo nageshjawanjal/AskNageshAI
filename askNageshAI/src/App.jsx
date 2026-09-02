@@ -12,6 +12,12 @@ function App() {
 
   const API_URL = import.meta.env.VITE_API_URL;
 
+  const followUpQuestions = [
+    "What are Nagesh's strongest technical skills?",
+    "Tell me about Nagesh's current project",
+    "What AI experience does Nagesh have?",
+  ];
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -175,25 +181,8 @@ function App() {
               </div>
             )}
 
+            {/* Loading */}
             {loading && (
-              <div className="assistant-message">
-                <div className="assistant-label">
-                  <div className="small-avatar">N</div>
-                  <span>
-                    Ask Nagesh AI ·{" "}
-                    {provider === "gemini" ? "Gemini" : "xAI Grok"}
-                  </span>
-                </div>
-
-                <div className="typing">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-              </div>
-            )}
-
-            {response && (
               <div className="assistant-message">
                 <div className="assistant-label">
                   <div className="small-avatar">N</div>
@@ -206,12 +195,57 @@ function App() {
                   </div>
                 </div>
 
-                <div className="response-content">
-                  <ReactMarkdown>{response}</ReactMarkdown>
+                <div className="typing">
+                  <span></span>
+                  <span></span>
+                  <span></span>
                 </div>
               </div>
             )}
 
+            {/* AI Response */}
+            {response && (
+              <>
+                <div className="assistant-message">
+                  <div className="assistant-label">
+                    <div className="small-avatar">N</div>
+
+                    <div>
+                      <span>Ask Nagesh AI</span>
+                      <small>
+                        {provider === "gemini" ? "Gemini" : "xAI Grok"}
+                      </small>
+                    </div>
+                  </div>
+
+                  <div className="response-content">
+                    <ReactMarkdown>{response}</ReactMarkdown>
+                  </div>
+                </div>
+
+                {/* Follow-up questions */}
+                <div className="follow-up">
+                  <div className="follow-up-title">
+                    You might also ask
+                  </div>
+
+                  <div className="follow-up-list">
+                    {followUpQuestions.map((question) => (
+                      <button
+                        key={question}
+                        type="button"
+                        onClick={() => setMessage(question)}
+                      >
+                        <span>{question}</span>
+                        <span className="follow-up-arrow">→</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Error */}
             {error && (
               <div className="error-message">
                 {error}
