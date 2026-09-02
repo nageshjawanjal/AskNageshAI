@@ -1,0 +1,205 @@
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const fs = require("fs");
+const path = require("path");
+
+const OpenAI = require("openai");
+const { GoogleGenAI } = require("@google/genai");
+
+const app = express();
+const PORT = process.env.PORT || 5001;
+
+// ===============================
+// LLM Clients
+// ===============================
+
+// xAI client
+const xai = new OpenAI({
+  apiKey: process.env.XAI_API_KEY,
+  baseURL: "https://api.x.ai/v1",
+});
+
+// Gemini client
+const gemini = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+});
+
+// ===============================
+// Middleware
+// ===============================
+
+app.use(cors());
+app.use(express.json());
+
+// ===============================
+// Health Check
+// ===============================
+
+app.get("/", (req, res) => {
+  res.json({
+    message: "Ask Nagesh AI Backend is running 🚀",
+  });
+});
+
+// ===============================
+// Simple RAG Retrieval
+// ===============================
+
+function retrieveContext(query) {
+  const filePath = path.join(__dirname, "data", "resume.md");
+
+  const resume = fs.readFileSync(filePath, "utf-8");
+
+  const queryWords = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 2);
+
+  const sections = resume.split("\n## ");
+
+  const scoredSections = sections.map((section) => {
+    const lowerSection = section.toLowerCase();
+
+    const score = queryWords.reduce((total, word) => {
+      return total + (lowerSection.includes(word) ? 1 : 0);
+    }, 0);
+
+    return {
+      section,
+      score,
+    };
+  });
+
+  const relevantSections = scoredSections
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  return relevantSections.length > 0
+    ? relevantSections.map((item) => item.section).join("\n## ")
+    : resume;
+}
+
+// ===============================
+// Chat API
+// ===============================
+
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { message, provider = "gemini" } = req.body;
+
+    // ===============================
+    // Validate message
+    // ===============================
+
+    if (!message || !message.trim()) {
+      return res.status(400).json({
+        error: "Message is required",
+      });
+    }
+
+    // ===============================
+    // Validate provider
+    // ===============================
+
+    if (!["gemini", "xai"].includes(provider)) {
+      return res.status(400).json({
+        error: "Invalid LLM provider",
+      });
+    }
+
+    // ===============================
+    // Retrieve relevant context
+    // ===============================
+
+    const context = retrieveContext(message);
+
+    // ===============================
+    // Gemini
+    // ===============================
+
+    if (provider === "gemini") {
+      const response = await gemini.models.generateContent({
+        model: "gemini-3.6-flash",
+        contents: `
+Use the following information about Nagesh to answer the user's question.
+
+CONTEXT:
+${context}
+
+USER QUESTION:
+${message}
+
+Instructions:
+- Answer using only the provided context.
+- Do not invent information.
+- If the information is not available in the context, say that you don't have that information.
+- Keep the answer professional and concise.
+`,
+        config: {
+          systemInstruction:
+            "You are Ask Nagesh AI, a professional AI assistant for Nagesh Jaunjal's portfolio.",
+        },
+      });
+
+      return res.json({
+        provider: "gemini",
+        reply: response.text,
+      });
+    }
+
+    // ===============================
+    // xAI Grok
+    // ===============================
+
+    if (provider === "xai") {
+      const response = await xai.responses.create({
+        model: "grok-4.6",
+        input: [
+          {
+            role: "system",
+            content:
+              "You are Ask Nagesh AI, a professional AI assistant for Nagesh Jaunjal's portfolio. Answer only using the provided resume context. Do not invent information.",
+          },
+          {
+            role: "user",
+            content: `
+CONTEXT:
+${context}
+
+USER QUESTION:
+${message}
+
+Instructions:
+- Answer using only the provided context.
+- Do not invent information.
+- If the information is not available in the context, say that you don't have that information.
+- Keep the answer professional and concise.
+`,
+          },
+        ],
+      });
+
+      return res.json({
+        provider: "xai",
+        reply: response.output_text,
+      });
+    }
+  } catch (error) {
+    console.error("LLM API Error:", error);
+
+    res.status(500).json({
+      error: "Failed to get response from AI",
+    });
+  }
+});
+
+// ===============================
+// Start Server
+// ===============================
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});

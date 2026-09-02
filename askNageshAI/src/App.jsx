@@ -1,0 +1,252 @@
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import "./App.css";
+
+function App() {
+  const [message, setMessage] = useState("");
+  const [response, setResponse] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [provider, setProvider] = useState("gemini");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!message.trim() || loading) return;
+
+    const userMessage = message.trim();
+
+    setLoading(true);
+    setResponse("");
+    setError("");
+
+    // Clear input immediately after submit
+    setMessage("");
+
+    try {
+      const res = await fetch("http://localhost:5001/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: userMessage,
+          provider,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Something went wrong");
+      }
+
+      setResponse(data.reply);
+    } catch (err) {
+      console.error(err);
+      setError("Unable to connect to the AI service.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="app">
+      <header className="navbar">
+        <div className="logo">
+          <span className="logo-mark">N</span>
+
+          <div className="logo-text">
+            <span className="logo-title">Ask Nagesh</span>
+            <span className="logo-subtitle">AI Portfolio Assistant</span>
+          </div>
+        </div>
+
+        <div className="status">
+          <span className="status-dot"></span>
+          AI Assistant
+        </div>
+      </header>
+
+      <main className="main">
+        <section className="hero">
+          <div className="badge">
+            <span>✦</span>
+            AI-Powered Portfolio
+          </div>
+
+          <h1>
+            Ask me
+            <br />
+            <span>anything about Nagesh.</span>
+          </h1>
+
+          <p className="subtitle">
+            Explore my experience, skills, projects, and journey
+            through an AI-powered conversation.
+          </p>
+        </section>
+
+        <section className="chat-container">
+          <div className="chat-header">
+            <div className="chat-profile">
+              <div className="avatar">N</div>
+
+              <div>
+                <h2>Ask Nagesh</h2>
+                <p>AI Portfolio Assistant</p>
+              </div>
+            </div>
+
+            <div className="chat-actions">
+              <div className="llm-selector">
+                <label htmlFor="llm">LLM</label>
+
+                <select
+                  id="llm"
+                  value={provider}
+                  onChange={(e) => {
+                    setProvider(e.target.value);
+                    setResponse("");
+                    setError("");
+                  }}
+                  disabled={loading}
+                >
+                  <option value="gemini">Gemini</option>
+                  <option value="xai">xAI Grok</option>
+                </select>
+              </div>
+
+              <span className="online">
+                <span className="online-dot"></span>
+                Online
+              </span>
+            </div>
+          </div>
+
+          <div className="chat-body">
+            {!response && !loading && !error && (
+              <div className="welcome">
+                <div className="welcome-icon">✦</div>
+
+                <h3>How can I help?</h3>
+
+                <p>
+                  Ask anything about my professional experience,
+                  technical skills, or projects.
+                </p>
+
+                <div className="suggestions">
+                  <button
+                    onClick={() =>
+                      setMessage("Tell me about Nagesh's experience")
+                    }
+                  >
+                    Tell me about your experience
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      setMessage("What technologies does Nagesh work with?")
+                    }
+                  >
+                    What technologies do you use?
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      setMessage("Tell me about your AI projects")
+                    }
+                  >
+                    Tell me about your AI projects
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* User message */}
+            {response && (
+              <div className="message user-message">
+                {/* The message is cleared from the input after submit,
+                    but we keep the submitted question visible here. */}
+              </div>
+            )}
+
+            {loading && (
+              <div className="assistant-message">
+                <div className="assistant-label">
+                  <div className="small-avatar">N</div>
+                  <span>
+                    Ask Nagesh AI ·{" "}
+                    {provider === "gemini" ? "Gemini" : "xAI Grok"}
+                  </span>
+                </div>
+
+                <div className="typing">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            )}
+
+            {response && (
+              <div className="assistant-message">
+                <div className="assistant-label">
+                  <div className="small-avatar">N</div>
+
+                  <div>
+                    <span>Ask Nagesh AI</span>
+                    <small>
+                      {provider === "gemini" ? "Gemini" : "xAI Grok"}
+                    </small>
+                  </div>
+                </div>
+
+                <div className="response-content">
+                  <ReactMarkdown>{response}</ReactMarkdown>
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <div className="error-message">
+                {error}
+              </div>
+            )}
+          </div>
+
+          <form className="input-area" onSubmit={handleSubmit}>
+            <input
+              type="text"
+              placeholder="Ask something about Nagesh..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              disabled={loading}
+            />
+
+            <button
+              type="submit"
+              disabled={!message.trim() || loading}
+              className="send-button"
+            >
+              {loading ? "..." : "↑"}
+            </button>
+          </form>
+        </section>
+
+        <p className="disclaimer">
+          Ask Nagesh AI answers questions based on Nagesh's professional
+          information.
+        </p>
+      </main>
+
+      <footer>
+        <span>Built with React + Node.js + AI</span>
+        <span>© {new Date().getFullYear()} Nagesh</span>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
