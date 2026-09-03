@@ -66,8 +66,10 @@ app.get("/", (req, res) => {
 // ===============================
 // Simple RAG Retrieval
 // ===============================
+
 function retrieveContext(query) {
   const filePath = path.join(__dirname, "data", "resume.md");
+
   const resume = fs.readFileSync(filePath, "utf-8");
 
   const normalizedQuery = query.toLowerCase();
@@ -273,6 +275,27 @@ const chatRateLimiter = rateLimit({
 });
 
 // ===============================
+// Streaming Helpers
+// ===============================
+
+function setupSSE(res) {
+  res.status(200);
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+
+  if (typeof res.flushHeaders === "function") {
+    res.flushHeaders();
+  }
+}
+
+function sendSSE(res, data) {
+  res.write(`data: ${JSON.stringify(data)}\n\n`);
+}
+
+// ===============================
 // Chat API
 // ===============================
 
@@ -318,13 +341,26 @@ app.post("/api/chat", chatRateLimiter, async (req, res) => {
     const context = retrieveContext(message);
 
     // ===============================
+    // Prepare SSE
+    // ===============================
+
+    setupSSE(res);
+
+    sendSSE(res, {
+      type: "start",
+      provider,
+    });
+
+    // ===============================
     // Gemini
     // ===============================
 
     if (provider === "gemini") {
-      const response = await gemini.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: `
+      const responseStream =
+        await gemini.models.generateContentStream({
+          model: "gemini-3.6-flash",
+
+          contents: `
 Use the following information about Nagesh to answer the user's question.
 
 CONTEXT:
@@ -341,16 +377,29 @@ Instructions:
 - If the information is not available in the context, say that you don't have that information.
 - Keep the answer professional and concise.
 `,
-        config: {
-          systemInstruction:
-            "You are Ask Nagesh AI, a professional AI assistant for Nagesh Jaunjal's portfolio.",
-        },
+
+          config: {
+            systemInstruction:
+              "You are Ask Nagesh AI, a professional AI assistant for Nagesh Jaunjal's portfolio.",
+          },
+        });
+
+      for await (const chunk of responseStream) {
+        const text = chunk.text;
+
+        if (text) {
+          sendSSE(res, {
+            type: "delta",
+            text,
+          });
+        }
+      }
+
+      sendSSE(res, {
+        type: "done",
       });
 
-      return res.json({
-        provider: "gemini",
-        reply: response.text,
-      });
+      return res.end();
     }
 
     // ===============================
@@ -358,8 +407,11 @@ Instructions:
     // ===============================
 
     if (provider === "openai") {
-      const response = await openai.responses.create({
+      const responseStream = await openai.responses.create({
         model: "gpt-5.6-luna",
+
+        stream: true,
+
         input: [
           {
             role: "system",
@@ -387,10 +439,20 @@ Instructions:
         ],
       });
 
-      return res.json({
-        provider: "openai",
-        reply: response.output_text,
+      for await (const event of responseStream) {
+        if (event.type === "response.output_text.delta") {
+          sendSSE(res, {
+            type: "delta",
+            text: event.delta,
+          });
+        }
+      }
+
+      sendSSE(res, {
+        type: "done",
       });
+
+      return res.end();
     }
 
     // ===============================
@@ -398,8 +460,11 @@ Instructions:
     // ===============================
 
     if (provider === "xai") {
-      const response = await xai.responses.create({
+      const responseStream = await xai.responses.create({
         model: "grok-4.6",
+
+        stream: true,
+
         input: [
           {
             role: "system",
@@ -427,13 +492,35 @@ Instructions:
         ],
       });
 
-      return res.json({
-        provider: "xai",
-        reply: response.output_text,
+      for await (const event of responseStream) {
+        if (event.type === "response.output_text.delta") {
+          sendSSE(res, {
+            type: "delta",
+            text: event.delta,
+          });
+        }
+      }
+
+      sendSSE(res, {
+        type: "done",
       });
+
+      return res.end();
     }
   } catch (error) {
     console.error("LLM API Error:", error);
+
+    // If streaming has already started, send the error
+    // through the stream instead of attempting another HTTP response.
+    if (res.headersSent) {
+      sendSSE(res, {
+        type: "error",
+        error:
+          "The AI service is temporarily unavailable. Please try again later.",
+      });
+
+      return res.end();
+    }
 
     return res.status(500).json({
       error:

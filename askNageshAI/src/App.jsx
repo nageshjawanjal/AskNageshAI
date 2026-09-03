@@ -27,6 +27,10 @@ function App() {
     return provider;
   };
 
+  // ===============================
+  // Chat Submit - Streaming
+  // ===============================
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -61,27 +65,142 @@ function App() {
         }),
       });
 
-      let data = {};
-
-      try {
-        data = await res.json();
-      } catch {
-        throw new Error(
-          `Server returned an invalid response (${res.status}).`
-        );
-      }
+      // ===============================
+      // Handle HTTP Errors
+      // ===============================
 
       if (!res.ok) {
+        let data = {};
+
+        try {
+          data = await res.json();
+        } catch {
+          // Ignore JSON parsing error
+        }
+
         throw new Error(
           data.error || `Request failed with status ${res.status}`
         );
       }
 
-      if (!data.reply) {
-        throw new Error("The AI returned an empty response.");
+      // ===============================
+      // Check Streaming Support
+      // ===============================
+
+      if (!res.body) {
+        throw new Error(
+          "Streaming is not supported by this response."
+        );
       }
 
-      setResponse(data.reply);
+      const reader = res.body.getReader();
+
+      const decoder = new TextDecoder();
+
+      let buffer = "";
+      let fullResponse = "";
+
+      // ===============================
+      // Read Stream
+      // ===============================
+
+      while (true) {
+        const { value, done } = await reader.read();
+
+        if (done) {
+          break;
+        }
+
+        buffer += decoder.decode(value, {
+          stream: true,
+        });
+
+        const events = buffer.split("\n\n");
+
+        // Keep incomplete SSE event for next chunk
+        buffer = events.pop() || "";
+
+        for (const event of events) {
+          const line = event
+            .split("\n")
+            .find((line) => line.startsWith("data: "));
+
+          if (!line) continue;
+
+          const jsonData = line.replace("data: ", "");
+
+          let data;
+
+          try {
+            data = JSON.parse(jsonData);
+          } catch {
+            continue;
+          }
+
+          // ===============================
+          // Streaming Text Chunk
+          // ===============================
+
+          if (data.type === "delta" && data.text) {
+            fullResponse += data.text;
+
+            setResponse(fullResponse);
+          }
+
+          // ===============================
+          // Streaming Error
+          // ===============================
+
+          if (data.type === "error") {
+            throw new Error(
+              data.error ||
+              "The AI service is temporarily unavailable."
+            );
+          }
+
+          // ===============================
+          // Streaming Completed
+          // ===============================
+
+          if (data.type === "done") {
+            setLoading(false);
+          }
+        }
+      }
+
+      // ===============================
+      // Process Final Buffered Event
+      // ===============================
+
+      if (buffer.trim()) {
+        const line = buffer
+          .split("\n")
+          .find((line) => line.startsWith("data: "));
+
+        if (line) {
+          const jsonData = line.replace("data: ", "");
+
+          try {
+            const data = JSON.parse(jsonData);
+
+            if (data.type === "delta" && data.text) {
+              fullResponse += data.text;
+
+              setResponse(fullResponse);
+            }
+          } catch {
+            // Ignore malformed final event
+          }
+        }
+      }
+
+      // ===============================
+      // Empty Response Check
+      // ===============================
+
+      if (!fullResponse) {
+        throw new Error("The AI returned an empty response.");
+      }
     } catch (err) {
       console.error("Chat request failed:", err);
 
@@ -98,6 +217,10 @@ function App() {
       setLoading(false);
     }
   };
+
+  // ===============================
+  // Provider Change
+  // ===============================
 
   const handleProviderChange = (e) => {
     const selectedProvider = e.target.value;
@@ -122,6 +245,10 @@ function App() {
     setError("");
   };
 
+  // ===============================
+  // Suggestion Click
+  // ===============================
+
   const handleSuggestionClick = (question) => {
     setMessage(question);
     setError("");
@@ -129,6 +256,10 @@ function App() {
 
   return (
     <div className="app">
+      {/* ===============================
+          Navbar
+      =============================== */}
+
       <header className="navbar">
         <div className="logo">
           <span className="logo-mark">N</span>
@@ -148,7 +279,15 @@ function App() {
         </div>
       </header>
 
+      {/* ===============================
+          Main
+      =============================== */}
+
       <main className="main">
+        {/* ===============================
+            Hero
+        =============================== */}
+
         <section className="hero">
           <div className="badge">
             <span>✦</span>
@@ -169,7 +308,15 @@ function App() {
           </p>
         </section>
 
+        {/* ===============================
+            Chat Container
+        =============================== */}
+
         <section className="chat-container">
+          {/* ===============================
+              Chat Header
+          =============================== */}
+
           <div className="chat-header">
             <div className="chat-profile">
               <div className="avatar">N</div>
@@ -203,6 +350,10 @@ function App() {
             </div>
           </div>
 
+          {/* ===============================
+              Provider Message
+          =============================== */}
+
           {providerMessage && (
             <div className="provider-message">
               <div className="provider-message-icon">ⓘ</div>
@@ -224,7 +375,15 @@ function App() {
             </div>
           )}
 
+          {/* ===============================
+              Chat Body
+          =============================== */}
+
           <div className="chat-body">
+            {/* ===============================
+                Welcome
+            =============================== */}
+
             {!submittedMessage &&
               !response &&
               !loading &&
@@ -276,15 +435,21 @@ function App() {
                 </div>
               )}
 
-            {/* User message */}
+            {/* ===============================
+                User Message
+            =============================== */}
+
             {submittedMessage && (
               <div className="message user-message">
                 {submittedMessage}
               </div>
             )}
 
-            {/* Loading */}
-            {loading && (
+            {/* ===============================
+                Loading / Thinking
+            =============================== */}
+
+            {loading && !response && (
               <div className="assistant-message loading-message">
                 <div className="assistant-label">
                   <div className="small-avatar">N</div>
@@ -303,7 +468,10 @@ function App() {
               </div>
             )}
 
-            {/* AI Response */}
+            {/* ===============================
+                AI Response
+            =============================== */}
+
             {response && (
               <>
                 <div className="assistant-message">
@@ -321,7 +489,10 @@ function App() {
                   </div>
                 </div>
 
-                {/* Follow-up questions */}
+                {/* ===============================
+                    Follow-up Questions
+                =============================== */}
+
                 <div className="follow-up">
                   <div className="follow-up-title">
                     You might also ask
@@ -348,13 +519,20 @@ function App() {
               </>
             )}
 
-            {/* Error */}
+            {/* ===============================
+                Error
+            =============================== */}
+
             {error && (
               <div className="error-message">
                 {error}
               </div>
             )}
           </div>
+
+          {/* ===============================
+              Input
+          =============================== */}
 
           <form
             className="input-area"
@@ -378,11 +556,19 @@ function App() {
           </form>
         </section>
 
+        {/* ===============================
+            Disclaimer
+        =============================== */}
+
         <p className="disclaimer">
           Ask Nagesh AI answers questions based on Nagesh's
           professional information.
         </p>
       </main>
+
+      {/* ===============================
+          Footer
+      =============================== */}
 
       <footer>
         <span>Built with React + Node.js + AI</span>
