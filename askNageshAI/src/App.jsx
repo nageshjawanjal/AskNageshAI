@@ -142,10 +142,7 @@ function App() {
             continue;
           }
 
-          // -----------------------------------------
           // First streamed chunk
-          // -----------------------------------------
-
           if (data.type === "delta" && data.text) {
             setIsThinking(false);
 
@@ -153,10 +150,7 @@ function App() {
             setResponse(fullResponse);
           }
 
-          // -----------------------------------------
           // Stream error
-          // -----------------------------------------
-
           if (data.type === "error") {
             throw new Error(
               data.error ||
@@ -164,10 +158,7 @@ function App() {
             );
           }
 
-          // -----------------------------------------
           // Stream completed
-          // -----------------------------------------
-
           if (data.type === "done") {
             setIsThinking(false);
             setLoading(false);
@@ -274,11 +265,12 @@ function App() {
             AI-powered portfolio
           </div>
 
-          <h1>
+          {/* FIXED HERO STRUCTURE */}
+          <h1 className="hero-title">
             <span className="hero-title-main">
               Ask me
             </span>
-            <br />
+
             <span className="hero-title-muted">
               anything about Nagesh.
             </span>
@@ -329,9 +321,7 @@ function App() {
                 i
               </div>
 
-              <div>
-                {providerMessage}
-              </div>
+              <div>{providerMessage}</div>
             </div>
           )}
 
@@ -405,6 +395,7 @@ function App() {
                       <span className="assistant-label-icon">
                         ✦
                       </span>
+
                       Ask Nagesh AI
                     </div>
 
@@ -428,6 +419,7 @@ function App() {
                       <span className="assistant-label-icon">
                         ✦
                       </span>
+
                       Ask Nagesh AI
                     </div>
 
@@ -446,10 +438,7 @@ function App() {
                             </div>
                           ),
 
-                          li: ({
-                            children,
-                            node,
-                          }) => {
+                          li: ({ children, node }) => {
                             const parentTag =
                               node?.parent?.tagName;
 
