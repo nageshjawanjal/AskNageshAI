@@ -1,5 +1,13 @@
+/* =========================================================
+   Global
+========================================================= */
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -10,8 +18,12 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+
   background: #f7f7f8;
   color: #171717;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -20,28 +32,43 @@ select {
   font: inherit;
 }
 
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* ===============================
+/* =========================================================
    Navbar
-================================ */
+========================================================= */
 
 .navbar {
   height: 72px;
+
   padding: 0 7%;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   border-bottom: 1px solid #e7e7e7;
-  background: rgba(255, 255, 255, 0.9);
+
+  background: rgba(255, 255, 255, 0.92);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  position: relative;
+  z-index: 10;
 }
 
 .navbar-container {
   width: 100%;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -51,6 +78,7 @@ select {
   display: flex;
   align-items: center;
   gap: 10px;
+
   font-weight: 650;
   font-size: 16px;
 }
@@ -58,12 +86,18 @@ select {
 .logo-mark {
   width: 34px;
   height: 34px;
+
   display: grid;
   place-items: center;
+
   flex-shrink: 0;
+
   border-radius: 10px;
+
   background: #171717;
-  color: white;
+  color: #ffffff;
+
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -78,7 +112,9 @@ select {
 
 .logo-subtitle {
   margin-top: 3px;
+
   color: #888;
+
   font-size: 12px;
   font-weight: 400;
 }
@@ -88,61 +124,86 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+
   color: #666;
+
+  font-size: 13px;
 }
 
 .status-dot {
   width: 8px;
   height: 8px;
+
   border-radius: 50%;
+
   background: #22c55e;
+
+  box-shadow:
+    0 0 0 3px rgba(34, 197, 94, 0.1);
 }
 
-/* ===============================
+/* =========================================================
    Main
-================================ */
+========================================================= */
 
 .main,
 .main-container {
   width: min(900px, 92%);
+
   margin: 0 auto;
-  padding: 70px 0 40px;
+
+  padding: 68px 0 42px;
+
   flex: 1;
 }
 
-/* ===============================
+/* =========================================================
    Hero
-================================ */
+========================================================= */
 
 .hero,
 .hero-section {
   text-align: center;
-  margin-bottom: 40px;
+
+  margin-bottom: 42px;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+
   padding: 7px 13px;
+
   border: 1px solid #e2e2e2;
   border-radius: 999px;
-  background: white;
+
+  background: #ffffff;
+
   color: #555;
+
   font-size: 13px;
+
   margin-bottom: 22px;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.025);
 }
 
 .badge span {
-  color: #111;
+  color: #171717;
+  font-size: 12px;
 }
 
 .hero h1 {
   margin: 0;
+
   font-size: clamp(42px, 7vw, 72px);
+
   line-height: 0.98;
+
   letter-spacing: -3px;
+
   font-weight: 750;
 }
 
@@ -159,40 +220,55 @@ select {
 .subtitle,
 .hero-description {
   max-width: 580px;
+
   margin: 25px auto 0;
+
   color: #6b6b6b;
+
   line-height: 1.7;
+
   font-size: 16px;
 }
 
-/* ===============================
-   Chat
-================================ */
+/* =========================================================
+   Chat Container
+========================================================= */
 
 .chat-container {
-  background: white;
+  background: #ffffff;
+
   border: 1px solid #e3e3e3;
+
   border-radius: 20px;
+
   overflow: hidden;
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.07);
+
+  box-shadow:
+    0 15px 45px rgba(0, 0, 0, 0.07),
+    0 2px 6px rgba(0, 0, 0, 0.025);
 }
 
-/* ===============================
+/* =========================================================
    Chat Header
-================================ */
+========================================================= */
 
 .chat-header {
   min-height: 76px;
+
   padding: 15px 20px;
+
   display: flex;
   align-items: center;
+
   gap: 12px;
+
   border-bottom: 1px solid #ededed;
 }
 
 .chat-profile {
   display: flex;
   align-items: center;
+
   gap: 10px;
 }
 
@@ -200,356 +276,503 @@ select {
 .small-avatar {
   display: grid;
   place-items: center;
+
   background: #171717;
-  color: white;
+
+  color: #ffffff;
+
   font-weight: 700;
 }
 
 .avatar {
   width: 42px;
   height: 42px;
+
   border-radius: 12px;
 }
 
 .chat-header h2 {
   margin: 0;
+
   font-size: 15px;
 }
 
 .chat-header p {
   margin: 3px 0 0;
+
   color: #888;
+
   font-size: 12px;
 }
 
 .chat-actions {
   margin-left: auto;
+
   display: flex;
   align-items: center;
+
   gap: 20px;
 }
 
-/* ===============================
+/* =========================================================
    LLM Selector
-================================ */
+========================================================= */
 
 .llm-selector {
   display: flex;
   align-items: center;
+
   gap: 7px;
 }
 
 .llm-selector label {
-  font-size: 12px;
   color: #777;
+
+  font-size: 12px;
 }
 
 .llm-selector select {
   padding: 5px 8px;
+
   border: 1px solid #ddd;
+
   border-radius: 7px;
-  background: white;
+
+  background: #ffffff;
+
   color: #333;
+
   font-size: 12px;
+
   outline: none;
+
   cursor: pointer;
 }
 
 .llm-selector select:disabled {
   opacity: 0.6;
+
   cursor: not-allowed;
 }
 
 .online {
   color: #22a559;
+
   font-size: 12px;
+
   display: flex;
   align-items: center;
+
   gap: 6px;
 }
 
 .online-dot {
   width: 7px;
   height: 7px;
+
   border-radius: 50%;
+
   background: #22c55e;
 }
 
-/* ===============================
+/* =========================================================
    Streaming Toolbar
-================================ */
+========================================================= */
 
 .chat-toolbar {
   min-height: 58px;
+
   padding: 12px 20px;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   gap: 15px;
+
   border-bottom: 1px solid #ededed;
+
+  background: #ffffff;
 }
 
 .provider-selector {
   display: flex;
   align-items: center;
+
   gap: 8px;
 }
 
 .provider-selector label {
   color: #777;
+
   font-size: 12px;
 }
 
 .provider-selector select {
   padding: 6px 9px;
+
   border: 1px solid #ddd;
-  border-radius: 7px;
-  background: white;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
   color: #333;
+
   font-size: 12px;
+
   outline: none;
+
   cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.provider-selector select:hover {
+  border-color: #c7c7c7;
+}
+
+.provider-selector select:focus {
+  border-color: #999;
+
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.04);
 }
 
 .provider-selector select:disabled {
   opacity: 0.6;
+
   cursor: not-allowed;
 }
 
 .provider-status {
   color: #999;
+
   font-size: 12px;
 }
 
-/* ===============================
+/* =========================================================
    Chat Body
-================================ */
+========================================================= */
 
 .chat-body {
   min-height: 380px;
+
   max-height: 500px;
+
   overflow-y: auto;
+
   padding: 25px;
 }
 
-/* ===============================
+/* =========================================================
    Welcome
-================================ */
+========================================================= */
 
 .welcome,
 .welcome-section {
   max-width: 580px;
+
   margin: 35px auto;
+
   text-align: center;
 }
 
 .welcome-icon {
   width: 52px;
   height: 52px;
+
   margin: 0 auto 18px;
+
   display: grid;
   place-items: center;
+
   border-radius: 16px;
+
   background: #f2f2f2;
+
+  color: #555;
+
   font-size: 22px;
+
+  box-shadow:
+    inset 0 0 0 1px #e9e9e9;
 }
 
 .welcome h3,
 .welcome-section h2 {
   margin: 0;
+
   font-size: 20px;
+
+  letter-spacing: -0.02em;
 }
 
 .welcome p,
 .welcome-section p {
   color: #777;
+
   font-size: 14px;
+
   line-height: 1.6;
 }
 
 .suggestions {
   display: flex;
+
   justify-content: center;
+
   flex-wrap: wrap;
+
   gap: 8px;
+
   margin-top: 25px;
 }
 
 .suggestions button {
   padding: 9px 13px;
+
   border: 1px solid #e1e1e1;
+
   border-radius: 9px;
-  background: white;
+
+  background: #ffffff;
+
   color: #555;
+
   cursor: pointer;
+
   font-size: 12px;
+
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
     color 0.2s ease,
-    transform 0.2s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .suggestions button:hover {
-  border-color: #aaa;
-  background: #f8f8f8;
+  border-color: #c7c7c7;
+
+  background: #fafafa;
+
   color: #222;
+
   transform: translateY(-1px);
+
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
-/* ===============================
+.suggestions button:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
    Conversation
-================================ */
+========================================================= */
 
 .conversation {
   width: 100%;
+
   padding: 25px;
 }
 
-/* ===============================
-   Messages
-================================ */
+/* =========================================================
+   Base Message
+========================================================= */
 
 .message {
   max-width: 86%;
+
   padding: 13px 16px;
+
   margin-bottom: 18px;
+
   border-radius: 15px;
+
   font-size: 14px;
+
   line-height: 1.6;
-  animation: messageAppear 0.2s ease-out;
+
+  animation:
+    messageAppear
+    0.2s
+    ease-out;
 }
 
 @keyframes messageAppear {
   from {
     opacity: 0;
+
     transform: translateY(4px);
   }
 
   to {
     opacity: 1;
+
     transform: translateY(0);
   }
 }
 
 .message-label {
-  margin-bottom: 5px;
+  margin-bottom: 9px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #858585;
+
   font-size: 11px;
+
   font-weight: 600;
-  opacity: 0.65;
+
+  letter-spacing: 0.01em;
 }
 
 .message-content {
   word-wrap: break-word;
+
   overflow-wrap: anywhere;
 }
 
-/* ===============================
+/* =========================================================
    User Message
-================================ */
+========================================================= */
 
 .user-message {
   margin-left: auto;
+
   background: #171717;
-  color: white;
-  border-bottom-right-radius: 4px;
+
+  color: #ffffff;
+
+  border-bottom-right-radius: 5px;
+
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.06);
 }
 
 .user-message .message-label {
-  color: #ddd;
+  color: #cfcfcf;
 }
 
-/* ===============================
+.user-message .message-content {
+  color: #ffffff;
+}
+
+/* =========================================================
    Assistant Message
-================================ */
+========================================================= */
 
 .assistant-message {
   margin-right: auto;
-  max-width: 86%;
-  padding: 14px 17px;
-  background: #f7f7f7;
+
+  width: min(88%, 760px);
+
+  max-width: 760px;
+
+  padding: 17px 19px;
+
+  background: #fafafa;
+
   color: #333;
+
   border: 1px solid #eeeeee;
-  border-radius: 16px 16px 16px 5px;
-  transition: min-height 0.2s ease;
+
+  border-radius: 17px 17px 17px 6px;
+
+  box-shadow:
+    0 2px 7px rgba(0, 0, 0, 0.02);
+
+  transition:
+    box-shadow 0.2s ease,
+    min-height 0.2s ease;
 }
 
-.assistant-message p {
-  margin: 8px 0 0;
+.assistant-message:hover {
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.035);
 }
 
-/* ===============================
-   Assistant Label
-================================ */
+.assistant-label-icon {
+  width: 18px;
+  height: 18px;
 
-.assistant-label {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-bottom: 22px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #eeeeee;
-}
-
-.assistant-label span {
-  display: block;
-  font-size: 14px;
-  font-weight: 700;
-  color: #222;
-}
-
-.assistant-label small {
-  display: block;
-  margin-top: 3px;
-  font-size: 12px;
-  color: #888;
-}
-
-.small-avatar {
-  width: 34px;
-  height: 34px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
-  border-radius: 10px;
+
+  border-radius: 6px;
+
+  background: #eeeeee;
+
+  color: #555;
+
+  font-size: 9px;
 }
 
-/* ===============================
-   Thinking State
-================================ */
+.response-message .message-label {
+  color: #777;
+}
+
+/* =========================================================
+   Thinking
+========================================================= */
 
 .thinking-message {
   min-width: 155px;
+
   max-width: 220px;
-  padding: 13px 16px;
-  background: #f7f7f7;
+
+  padding: 14px 16px;
+
+  background: #fafafa;
+
   color: #666;
 }
 
 .thinking-message .message-label {
   margin-bottom: 8px;
-  color: #777;
 }
 
 .thinking-content {
   display: flex;
+
   align-items: center;
+
   min-height: 22px;
+
   color: #777;
+
   font-size: 14px;
+
   line-height: 1.5;
 }
 
 .thinking-dots {
   display: inline-flex;
+
   min-width: 18px;
+
   margin-left: 2px;
 }
 
 .thinking-dots span {
   display: inline-block;
-  animation: thinkingDot 1.4s infinite ease-in-out;
+
+  animation:
+    thinkingDot
+    1.4s
+    infinite
+    ease-in-out;
 }
 
 .thinking-dots span:nth-child(1) {
@@ -569,315 +792,482 @@ select {
   60%,
   100% {
     opacity: 0.25;
+
     transform: translateY(0);
   }
 
   30% {
     opacity: 1;
+
     transform: translateY(-1px);
   }
 }
 
-/* ===============================
-   Modern AI Response
-================================ */
+/* =========================================================
+   Markdown / AI Document
+========================================================= */
 
-.markdown-content,
-.response-content {
+.markdown-content {
+  width: 100%;
+
   max-width: 100%;
+
   margin: 0;
-  color: #2f2f2f;
+
+  color: #303030;
+
   font-size: 15px;
+
   line-height: 1.72;
-  letter-spacing: -0.005em;
+
+  letter-spacing: -0.003em;
 }
 
-/* Paragraphs */
+/* =========================================================
+   Paragraphs
+========================================================= */
 
-.markdown-content p,
-.response-content p {
-  margin: 0 0 14px;
+.markdown-content p {
+  margin: 0 0 16px;
 }
 
-.markdown-content p:last-child,
-.response-content p:last-child {
+.markdown-content p:last-child {
   margin-bottom: 0;
 }
 
-/* ===============================
+/* =========================================================
    Headings
-================================ */
+========================================================= */
 
 .markdown-content h1,
 .markdown-content h2,
-.markdown-content h3,
-.response-content h1,
-.response-content h2,
-.response-content h3 {
-  margin: 22px 0 10px;
-  color: #171717;
+.markdown-content h3 {
+  margin: 24px 0 13px;
+
+  color: #181818;
+
   font-weight: 650;
-  letter-spacing: -0.02em;
+
   line-height: 1.35;
+
+  letter-spacing: -0.02em;
 }
 
 .markdown-content h1:first-child,
 .markdown-content h2:first-child,
-.markdown-content h3:first-child,
-.response-content h1:first-child,
-.response-content h2:first-child,
-.response-content h3:first-child {
+.markdown-content h3:first-child {
   margin-top: 0;
 }
 
-.markdown-content h1,
-.response-content h1 {
-  font-size: 21px;
+.markdown-content h1 {
+  font-size: 22px;
 }
 
-.markdown-content h2,
-.response-content h2 {
-  font-size: 18px;
+.markdown-content h2 {
+  font-size: 19px;
 }
 
-.markdown-content h3,
-.response-content h3 {
+.markdown-content h3 {
   font-size: 16px;
 }
 
-/* ===============================
-   Bold Text
-================================ */
+/* =========================================================
+   Bold
+========================================================= */
 
-.markdown-content strong,
-.response-content strong {
+.markdown-content strong {
   color: #171717;
+
   font-weight: 650;
 }
 
-/* ===============================
-   Modern Lists
-================================ */
+/* =========================================================
+   AI Document List
+========================================================= */
 
-.markdown-content ul,
-.markdown-content ol,
-.response-content ul,
-.response-content ol {
-  margin: 12px 0 16px;
-  padding: 0;
-  list-style: none;
+.ai-document-list {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 9px;
+
+  margin: 18px 0 21px;
 }
 
-.markdown-content li,
-.response-content li {
+/* =========================================================
+   AI Document Item
+========================================================= */
+
+.ai-document-item {
   position: relative;
-  margin: 0 0 11px;
-  padding-left: 25px;
-  line-height: 1.7;
+
+  display: flex;
+
+  align-items: flex-start;
+
+  width: 100%;
+
+  padding: 15px 17px;
+
+  border: 1px solid #e9e9e9;
+
+  border-radius: 13px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fafafa 100%
+    );
+
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.015),
+    0 4px 15px rgba(0, 0, 0, 0.02);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
-.markdown-content li:last-child,
-.response-content li:last-child {
+.ai-document-item:hover {
+  border-color: #dddddd;
+
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.02),
+    0 7px 20px rgba(0, 0, 0, 0.035);
+
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   Document Icon
+========================================================= */
+
+.ai-document-icon {
+  width: 30px;
+
+  min-width: 30px;
+
+  height: 30px;
+
+  margin-right: 13px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border: 1px solid #e4e4e4;
+
+  border-radius: 9px;
+
+  background: #f7f7f7;
+
+  color: #666;
+
+  position: relative;
+}
+
+.ai-document-icon span {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  font-size: 10px;
+
+  color: #6f6f6f;
+}
+
+/* =========================================================
+   Document Content
+========================================================= */
+
+.ai-document-content {
+  flex: 1;
+
+  min-width: 0;
+
+  color: #444;
+
+  line-height: 1.66;
+}
+
+.ai-document-content p {
+  margin: 0;
+}
+
+.ai-document-content > p {
+  margin-bottom: 8px;
+}
+
+.ai-document-content > p:last-child {
   margin-bottom: 0;
 }
 
-/* Small custom bullet */
+/* =========================================================
+   Document Title
+========================================================= */
 
-.markdown-content ul > li::before,
-.response-content ul > li::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 0.76em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #8b8b8b;
-  transform: translateY(-50%);
+.ai-document-title {
+  color: #171717;
+
+  font-weight: 650;
+
+  letter-spacing: -0.01em;
 }
 
-/* ===============================
-   Ordered Lists
-================================ */
+/* =========================================================
+   Nested Document Items
+========================================================= */
 
-.markdown-content ol,
-.response-content ol {
-  counter-reset: ai-counter;
-}
+.ai-document-item-nested {
+  padding: 8px 0;
 
-.markdown-content ol > li,
-.response-content ol > li {
-  counter-increment: ai-counter;
-}
-
-.markdown-content ol > li::before,
-.response-content ol > li::before {
-  content: counter(ai-counter);
-  position: absolute;
-  left: 0;
-  top: 3px;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #dedede;
-  border-radius: 50%;
-  background: #fafafa;
-  color: #777;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-/* ===============================
-   Nested Lists
-================================ */
-
-.markdown-content ul ul,
-.markdown-content ol ol,
-.markdown-content ul ol,
-.markdown-content ol ul,
-.response-content ul ul,
-.response-content ol ol,
-.response-content ul ol,
-.response-content ol ul {
-  margin-top: 8px;
-  margin-bottom: 4px;
-}
-
-/* ===============================
-   Inline Code
-================================ */
-
-.markdown-content code,
-.response-content code {
-  padding: 3px 7px;
-  border: 1px solid #e5e5e5;
-  border-radius: 6px;
-  background: #f7f7f7;
-  color: #444;
-  font-family:
-    "SFMono-Regular",
-    Consolas,
-    "Liberation Mono",
-    monospace;
-  font-size: 13px;
-}
-
-/* ===============================
-   Code Blocks
-================================ */
-
-.markdown-content pre,
-.response-content pre {
-  margin: 16px 0;
-  padding: 15px 16px;
-  overflow-x: auto;
-  border: 1px solid #262626;
-  border-radius: 12px;
-  background: #181818;
-}
-
-.markdown-content pre code,
-.response-content pre code {
-  padding: 0;
   border: 0;
+
+  border-radius: 0;
+
   background: transparent;
-  color: #f5f5f5;
-  font-size: 13px;
+
+  box-shadow: none;
 }
 
-/* ===============================
-   Links
-================================ */
+.ai-document-item-nested:hover {
+  border-color: transparent;
 
-.markdown-content a,
-.response-content a {
-  color: #242424;
+  box-shadow: none;
+
+  transform: none;
+}
+
+.ai-document-item-nested
+  .ai-document-icon {
+  width: 21px;
+
+  min-width: 21px;
+
+  height: 21px;
+
+  margin-right: 8px;
+
+  border: 0;
+
+  background: transparent;
+}
+
+.ai-document-item-nested
+  .ai-document-icon
+  span {
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+
+  background: #999;
+
+  font-size: 0;
+}
+
+/* =========================================================
+   Ordered Document List
+========================================================= */
+
+.ai-numbered-list {
+  counter-reset: ai-document-counter;
+}
+
+.ai-numbered-list
+  > .ai-document-item {
+  counter-increment: ai-document-counter;
+}
+
+.ai-numbered-list
+  > .ai-document-item
+  .ai-document-icon
+  span {
+  font-size: 10px;
+
   font-weight: 600;
+}
+
+.ai-numbered-list
+  > .ai-document-item
+  .ai-document-icon
+  span::before {
+  content: counter(ai-document-counter);
+}
+
+/* =========================================================
+   Markdown Links
+========================================================= */
+
+.markdown-content a {
+  color: #222;
+
+  font-weight: 600;
+
   text-decoration: underline;
-  text-decoration-color: #bcbcbc;
+
+  text-decoration-color: #c5c5c5;
+
   text-decoration-thickness: 1px;
+
   text-underline-offset: 3px;
+
   transition:
     color 0.2s ease,
     text-decoration-color 0.2s ease;
 }
 
-.markdown-content a:hover,
-.response-content a:hover {
+.markdown-content a:hover {
   color: #000;
+
   text-decoration-color: #222;
 }
 
-/* ===============================
-   Blockquote
-================================ */
+/* =========================================================
+   Inline Code
+========================================================= */
 
-.markdown-content blockquote,
-.response-content blockquote {
-  margin: 16px 0;
-  padding: 11px 16px;
-  border-left: 3px solid #d0d0d0;
-  border-radius: 0 8px 8px 0;
-  background: #fafafa;
-  color: #666;
-}
+.markdown-content code {
+  padding: 3px 7px;
 
-/* ===============================
-   Horizontal Rule
-================================ */
+  border: 1px solid #e5e5e5;
 
-.markdown-content hr,
-.response-content hr {
-  margin: 20px 0;
-  border: 0;
-  border-top: 1px solid #ededed;
-}
+  border-radius: 6px;
 
-/* ===============================
-   Tables
-================================ */
+  background: #f7f7f7;
 
-.markdown-content table,
-.response-content table {
-  width: 100%;
-  margin: 18px 0;
-  border-collapse: collapse;
+  color: #444;
+
+  font-family:
+    "SFMono-Regular",
+    Consolas,
+    "Liberation Mono",
+    monospace;
+
   font-size: 13px;
 }
 
-.markdown-content th,
-.response-content th {
+/* =========================================================
+   Code Block
+========================================================= */
+
+.markdown-content pre {
+  margin: 17px 0;
+
+  padding: 16px;
+
+  overflow-x: auto;
+
+  border: 1px solid #262626;
+
+  border-radius: 12px;
+
+  background: #181818;
+}
+
+.markdown-content pre code {
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: #f5f5f5;
+
+  font-size: 13px;
+}
+
+/* =========================================================
+   Blockquote
+========================================================= */
+
+.markdown-content blockquote {
+  margin: 17px 0;
+
+  padding: 13px 16px;
+
+  border-left: 3px solid #d4d4d4;
+
+  border-radius: 0 9px 9px 0;
+
+  background: #fafafa;
+
+  color: #666;
+}
+
+/* =========================================================
+   Horizontal Rule
+========================================================= */
+
+.markdown-content hr {
+  margin: 22px 0;
+
+  border: 0;
+
+  border-top: 1px solid #ededed;
+}
+
+/* =========================================================
+   Tables
+========================================================= */
+
+.markdown-content table {
+  width: 100%;
+
+  margin: 18px 0;
+
+  border-collapse: collapse;
+
+  font-size: 13px;
+}
+
+.markdown-content th {
   padding: 10px 12px;
+
   border-bottom: 1px solid #ddd;
+
   color: #333;
+
   text-align: left;
+
   font-weight: 650;
 }
 
-.markdown-content td,
-.response-content td {
+.markdown-content td {
   padding: 10px 12px;
+
   border-bottom: 1px solid #eeeeee;
+
   color: #555;
 }
 
-/* ===============================
+/* =========================================================
    Streaming Cursor
-================================ */
-
-.markdown-content {
-  position: relative;
-}
+========================================================= */
 
 .streaming-cursor {
   display: inline-block;
+
   margin-left: 3px;
-  color: #555;
+
+  color: #666;
+
   font-weight: 500;
+
   vertical-align: baseline;
-  animation: streamingCursor 0.8s steps(1) infinite;
+
+  animation:
+    streamingCursor
+    0.8s
+    steps(1)
+    infinite;
 }
 
 @keyframes streamingCursor {
@@ -892,106 +1282,67 @@ select {
   }
 }
 
-/* ===============================
-   Old Loading / Typing Support
-================================ */
-
-.loading-message {
-  border-radius: 18px 18px 4px 18px;
-  padding-bottom: 16px;
-}
-
-.loading-message .assistant-label {
-  margin-bottom: 0;
-}
-
-.loading-message .typing {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 20px;
-  padding-top: 16px;
-}
-
-.loading-message .typing span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #999;
-  animation: typing 1s infinite ease-in-out;
-}
-
-.typing {
-  display: flex;
-  gap: 5px;
-}
-
-.typing span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #999;
-  animation: typing 1s infinite ease-in-out;
-}
-
-.typing span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.typing span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes typing {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-  }
-
-  30% {
-    transform: translateY(-5px);
-  }
-}
-
-/* ===============================
+/* =========================================================
    Error
-================================ */
+========================================================= */
 
 .error-message {
-  padding: 12px;
+  padding: 12px 14px;
+
+  border: 1px solid #f0d4d4;
+
   border-radius: 10px;
-  background: #fff1f1;
+
+  background: #fff5f5;
+
   color: #c0392b;
+
   font-size: 13px;
+
   line-height: 1.5;
 }
 
-/* ===============================
+/* =========================================================
    Input
-================================ */
+========================================================= */
 
 .input-area,
 .chat-input-container {
   display: flex;
+
   gap: 10px;
+
   padding: 15px;
+
   border-top: 1px solid #ededed;
+
+  background: #ffffff;
 }
 
 .input-area input,
 .chat-input-container input {
   flex: 1;
+
+  min-width: 0;
+
   height: 48px;
+
   padding: 0 15px;
+
   border: 1px solid #ddd;
+
   border-radius: 11px;
+
   outline: none;
+
   color: #171717;
+
   background: #fafafa;
+
   transition:
     border-color 0.2s ease,
-    background 0.2s ease;
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .input-area input::placeholder,
@@ -1002,31 +1353,46 @@ select {
 .input-area input:focus,
 .chat-input-container input:focus {
   border-color: #999;
-  background: white;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.035);
 }
 
 .input-area input:disabled,
 .chat-input-container input:disabled {
   opacity: 0.65;
+
   cursor: not-allowed;
 }
 
-/* ===============================
+/* =========================================================
    Send Button
-================================ */
+========================================================= */
 
 .send-button,
 .chat-input-container button {
   height: 48px;
+
   min-width: 70px;
+
   padding: 0 17px;
+
   border: none;
+
   border-radius: 11px;
+
   background: #171717;
-  color: white;
+
+  color: #ffffff;
+
   font-size: 13px;
+
   font-weight: 600;
+
   cursor: pointer;
+
   transition:
     opacity 0.2s ease,
     transform 0.2s ease,
@@ -1035,68 +1401,102 @@ select {
 
 .send-button {
   width: 48px;
+
   min-width: 48px;
+
   padding: 0;
+
   font-size: 20px;
 }
 
 .send-button:hover:not(:disabled),
 .chat-input-container button:hover:not(:disabled) {
-  transform: translateY(-1px);
   background: #2a2a2a;
+
+  transform: translateY(-1px);
+}
+
+.send-button:active:not(:disabled),
+.chat-input-container button:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .send-button:disabled,
 .chat-input-container button:disabled {
   opacity: 0.35;
+
   cursor: not-allowed;
+
   transform: none;
 }
 
-/* ===============================
+/* =========================================================
    Follow-up Questions
-================================ */
+========================================================= */
 
 .follow-up {
   width: 100%;
+
   margin: 10px auto 24px;
 }
 
 .follow-up-section {
   width: 100%;
-  margin: 10px 0 24px;
-  animation: messageAppear 0.25s ease-out;
+
+  margin: 12px 0 24px;
+
+  animation:
+    messageAppear
+    0.25s
+    ease-out;
 }
 
 .follow-up-title {
   margin-bottom: 10px;
+
   color: #888;
+
   font-size: 12px;
+
   font-weight: 600;
 }
 
 .follow-up-list,
 .follow-up-buttons {
   display: flex;
+
   flex-direction: column;
+
   gap: 7px;
 }
 
 .follow-up-list button,
 .follow-up-buttons button {
   width: 100%;
+
   display: flex;
+
   align-items: center;
   justify-content: space-between;
+
   gap: 15px;
+
   padding: 11px 14px;
+
   border: 1px solid #e4e4e4;
+
   border-radius: 10px;
-  background: #fff;
+
+  background: #ffffff;
+
   color: #555;
+
   text-align: left;
+
   font-size: 13px;
+
   cursor: pointer;
+
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
@@ -1107,110 +1507,125 @@ select {
 .follow-up-list button:hover,
 .follow-up-buttons button:hover {
   border-color: #bbb;
+
   background: #f8f8f8;
+
   color: #222;
+
   transform: translateY(-1px);
 }
 
 .follow-up-arrow {
   flex-shrink: 0;
+
   color: #888;
+
   font-size: 16px;
+
   transition:
     transform 0.2s ease,
     color 0.2s ease;
 }
 
-.follow-up-list button:hover .follow-up-arrow {
+.follow-up-list button:hover
+  .follow-up-arrow,
+.follow-up-buttons button:hover
+  .follow-up-arrow {
   transform: translateX(3px);
+
   color: #222;
 }
 
-/* ===============================
+/* =========================================================
    Disclaimer
-================================ */
+========================================================= */
 
 .disclaimer {
   text-align: center;
+
   color: #999;
+
   font-size: 11px;
+
   margin-top: 14px;
 }
 
-/* ===============================
+/* =========================================================
    Footer
-================================ */
+========================================================= */
 
 footer,
 .footer {
   width: 86%;
+
   margin: auto;
+
   padding: 25px 0;
+
   display: flex;
+
   justify-content: space-between;
+
   color: #999;
+
   font-size: 12px;
+
   border-top: 1px solid #e7e7e7;
 }
 
-/* ===============================
-   Provider Unavailable Message
-================================ */
+/* =========================================================
+   Provider Message
+========================================================= */
 
 .provider-message {
   display: flex;
+
   align-items: flex-start;
-  gap: 12px;
-  margin: 16px 20px 0;
-  padding: 15px 17px;
+
+  gap: 10px;
+
+  margin: 14px 20px 0;
+
+  padding: 13px 15px;
+
   border: 1px solid #d9e2ec;
-  border-radius: 12px;
+
+  border-radius: 11px;
+
   background: #f8fafc;
+
   color: #555;
+
   font-size: 12px;
+
   line-height: 1.55;
-  text-align: left;
 }
 
 .provider-message-icon {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
+
   display: flex;
+
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
-  margin-top: 1px;
+
   border: 1px solid #b8c5d3;
+
   border-radius: 50%;
+
   color: #64748b;
-  font-size: 12px;
+
+  font-size: 11px;
+
   font-weight: 600;
 }
 
-.provider-message > div:last-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.provider-message strong {
-  display: block;
-  margin: 0;
-  color: #222;
-  font-size: 13px;
-  line-height: 1.45;
-  font-weight: 700;
-}
-
-.provider-message p {
-  margin: 4px 0 5px;
-  color: #6b7280;
-  font-size: 12px;
-  line-height: 1.55;
-}
-
-/* ===============================
+/* =========================================================
    Scrollbar
-================================ */
+========================================================= */
 
 .chat-body::-webkit-scrollbar {
   width: 7px;
@@ -1222,6 +1637,7 @@ footer,
 
 .chat-body::-webkit-scrollbar-thumb {
   background: #d5d5d5;
+
   border-radius: 10px;
 }
 
@@ -1229,23 +1645,38 @@ footer,
   background: #bdbdbd;
 }
 
-/* ===============================
+/* =========================================================
    Mobile
-================================ */
+========================================================= */
 
 @media (max-width: 600px) {
   .navbar {
+    height: 64px;
+
     padding: 0 20px;
+  }
+
+  .logo-subtitle {
+    display: none;
   }
 
   .main,
   .main-container {
     width: 94%;
+
     padding-top: 45px;
+
+    padding-bottom: 30px;
+  }
+
+  .hero,
+  .hero-section {
+    margin-bottom: 32px;
   }
 
   .hero h1 {
     font-size: 45px;
+
     letter-spacing: -2px;
   }
 
@@ -1258,9 +1689,22 @@ footer,
     border-radius: 16px;
   }
 
-  .chat-body {
-    min-height: 420px;
-    padding: 18px;
+  .chat-toolbar {
+    padding: 11px 15px;
+  }
+
+  .provider-status {
+    display: none;
+  }
+
+  .provider-selector {
+    width: 100%;
+
+    justify-content: space-between;
+  }
+
+  .provider-selector select {
+    min-width: 110px;
   }
 
   .conversation {
@@ -1268,11 +1712,21 @@ footer,
   }
 
   .message {
-    max-width: 88%;
+    max-width: 92%;
   }
 
   .assistant-message {
-    max-width: 92%;
+    width: 100%;
+
+    max-width: 100%;
+
+    padding: 15px;
+  }
+
+  .thinking-message {
+    width: auto;
+
+    max-width: 190px;
   }
 
   .suggestions {
@@ -1281,14 +1735,6 @@ footer,
 
   .suggestions button {
     width: 100%;
-  }
-
-  .chat-actions {
-    gap: 10px;
-  }
-
-  .online {
-    display: none;
   }
 
   .follow-up {
@@ -1302,31 +1748,18 @@ footer,
   footer,
   .footer {
     width: 90%;
+
     flex-direction: column;
+
     gap: 8px;
+
     text-align: center;
   }
 
   .provider-message {
     margin: 14px 18px 0;
+
     padding: 13px 14px;
-  }
-
-  .chat-toolbar {
-    padding: 12px 15px;
-  }
-
-  .provider-status {
-    display: none;
-  }
-
-  .provider-selector {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .provider-selector select {
-    min-width: 110px;
   }
 
   .chat-input-container {
@@ -1335,34 +1768,41 @@ footer,
 
   .chat-input-container input {
     min-width: 0;
+
+    height: 46px;
   }
 
   .chat-input-container button {
-    min-width: 62px;
+    min-width: 60px;
+
+    height: 46px;
+
     padding: 0 12px;
   }
 
-  .markdown-content,
-  .response-content {
+  .markdown-content {
     font-size: 15px;
+
     line-height: 1.7;
   }
 
-  .thinking-message {
-    max-width: 190px;
+  .ai-document-list {
+    gap: 8px;
+
+    margin-top: 15px;
   }
 
-  .markdown-content ul,
-  .markdown-content ol,
-  .response-content ul,
-  .response-content ol {
-    margin-top: 10px;
-    margin-bottom: 14px;
+  .ai-document-item {
+    padding: 13px 12px;
   }
 
-  .markdown-content li,
-  .response-content li {
-    padding-left: 22px;
-    margin-bottom: 9px;
+  .ai-document-icon {
+    width: 27px;
+
+    min-width: 27px;
+
+    height: 27px;
+
+    margin-right: 10px;
   }
 }

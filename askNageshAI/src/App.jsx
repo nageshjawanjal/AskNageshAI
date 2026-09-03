@@ -24,6 +24,7 @@ function App() {
     if (provider === "gemini") return "Gemini";
     if (provider === "openai") return "GPT";
     if (provider === "xai") return "xAI Grok";
+
     return provider;
   };
 
@@ -43,6 +44,13 @@ function App() {
     setProviderMessage("");
   };
 
+  const handleFollowUpClick = (question) => {
+    if (loading) return;
+
+    setMessage(question);
+    setError("");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -51,8 +59,6 @@ function App() {
     const userMessage = message.trim();
 
     setSubmittedMessage(userMessage);
-
-    // Start request state
     setLoading(true);
     setIsThinking(true);
 
@@ -85,7 +91,7 @@ function App() {
         try {
           data = await res.json();
         } catch {
-          // Ignore JSON parsing errors
+          // Ignore JSON parse failure
         }
 
         throw new Error(
@@ -116,13 +122,13 @@ function App() {
 
         const events = buffer.split("\n\n");
 
-        // Keep incomplete SSE event for the next chunk
+        // Keep incomplete SSE event for next iteration
         buffer = events.pop() || "";
 
         for (const event of events) {
           const line = event
             .split("\n")
-            .find((line) => line.startsWith("data: "));
+            .find((item) => item.startsWith("data: "));
 
           if (!line) continue;
 
@@ -137,22 +143,20 @@ function App() {
           }
 
           // -----------------------------------------
-          // First streamed text chunk
+          // First streamed chunk
           // -----------------------------------------
+
           if (data.type === "delta" && data.text) {
-            // IMPORTANT:
-            // Hide "Thinking..." as soon as the first
-            // response text arrives.
             setIsThinking(false);
 
             fullResponse += data.text;
-
             setResponse(fullResponse);
           }
 
           // -----------------------------------------
-          // Streaming error
+          // Stream error
           // -----------------------------------------
+
           if (data.type === "error") {
             throw new Error(
               data.error ||
@@ -161,8 +165,9 @@ function App() {
           }
 
           // -----------------------------------------
-          // Streaming completed
+          // Stream completed
           // -----------------------------------------
+
           if (data.type === "done") {
             setIsThinking(false);
             setLoading(false);
@@ -170,14 +175,13 @@ function App() {
         }
       }
 
-      // Flush any remaining UTF-8 characters
+      // Flush decoder
       buffer += decoder.decode();
 
-      // Process final incomplete event if present
       if (buffer.trim()) {
         const line = buffer
           .split("\n")
-          .find((line) => line.startsWith("data: "));
+          .find((item) => item.startsWith("data: "));
 
         if (line) {
           const jsonData = line.replace("data: ", "");
@@ -189,7 +193,6 @@ function App() {
               setIsThinking(false);
 
               fullResponse += data.text;
-
               setResponse(fullResponse);
             }
 
@@ -198,7 +201,7 @@ function App() {
               setLoading(false);
             }
           } catch {
-            // Ignore incomplete/invalid final SSE data
+            // Ignore incomplete final event
           }
         }
       }
@@ -227,18 +230,27 @@ function App() {
     }
   };
 
-  const handleFollowUpClick = (question) => {
-    if (loading) return;
-
-    setMessage(question);
-  };
-
   return (
     <div className="app">
-      {/* Navbar */}
+      {/* =========================================
+          Navbar
+      ========================================== */}
+
       <nav className="navbar">
         <div className="navbar-container">
-          <div className="logo">Ask Nagesh AI</div>
+          <div className="logo">
+            <div className="logo-mark">N</div>
+
+            <div className="logo-text">
+              <div className="logo-title">
+                Ask Nagesh AI
+              </div>
+
+              <div className="logo-subtitle">
+                AI-powered professional assistant
+              </div>
+            </div>
+          </div>
 
           <div className="nav-status">
             <span className="status-dot"></span>
@@ -247,12 +259,25 @@ function App() {
         </div>
       </nav>
 
-      {/* Main */}
+      {/* =========================================
+          Main
+      ========================================== */}
+
       <main className="main-container">
-        {/* Hero */}
+        {/* =======================================
+            Hero
+        ======================================== */}
+
         <section className="hero-section">
+          <div className="badge">
+            <span>✦</span>
+            AI-powered portfolio
+          </div>
+
           <h1>
-            <span className="hero-title-main">Ask me</span>
+            <span className="hero-title-main">
+              Ask me
+            </span>
             <br />
             <span className="hero-title-muted">
               anything about Nagesh.
@@ -260,18 +285,24 @@ function App() {
           </h1>
 
           <p className="hero-description">
-            An AI-powered assistant that knows about Nagesh's
-            professional experience, technical skills, projects,
-            and background.
+            Ask about Nagesh's professional experience,
+            technical skills, projects, education, or AI
+            journey.
           </p>
         </section>
 
-        {/* Chat Container */}
+        {/* =======================================
+            Chat
+        ======================================== */}
+
         <section className="chat-container">
-          {/* Provider Selector */}
+          {/* Toolbar */}
+
           <div className="chat-toolbar">
             <div className="provider-selector">
-              <label htmlFor="provider">AI Model</label>
+              <label htmlFor="provider">
+                AI Model
+              </label>
 
               <select
                 id="provider"
@@ -279,8 +310,8 @@ function App() {
                 onChange={handleProviderChange}
                 disabled={loading}
               >
-                <option value="gemini">Gemini</option>
                 <option value="openai">GPT</option>
+                <option value="gemini">Gemini</option>
                 <option value="xai">xAI Grok</option>
               </select>
             </div>
@@ -291,112 +322,44 @@ function App() {
           </div>
 
           {/* Provider Message */}
+
           {providerMessage && (
             <div className="provider-message">
-              {providerMessage}
-            </div>
-          )}
+              <div className="provider-message-icon">
+                i
+              </div>
 
-          {/* Welcome State */}
-          {!submittedMessage && !loading && !response && (
-            <div className="welcome-section">
-              <div className="welcome-icon">✦</div>
-
-              <h2>Welcome to Ask Nagesh AI</h2>
-
-              <p>
-                Ask a question about Nagesh's experience,
-                skills, projects, education, or AI journey.
-              </p>
-
-              <div className="suggestions">
-                {followUpQuestions.map((question) => (
-                  <button
-                    key={question}
-                    type="button"
-                    onClick={() =>
-                      handleFollowUpClick(question)
-                    }
-                  >
-                    {question}
-                  </button>
-                ))}
+              <div>
+                {providerMessage}
               </div>
             </div>
           )}
 
-          {/* Conversation */}
-          {(submittedMessage || response || loading) && (
-            <div className="conversation">
-              {/* User Message */}
-              {submittedMessage && (
-                <div className="message user-message">
-                  <div className="message-label">You</div>
+          {/* =====================================
+              Welcome
+          ====================================== */}
 
-                  <div className="message-content">
-                    {submittedMessage}
-                  </div>
+          {!submittedMessage &&
+            !loading &&
+            !response && (
+              <div className="welcome-section">
+                <div className="welcome-icon">
+                  ✦
                 </div>
-              )}
 
-              {/* Thinking State */}
-              {isThinking && (
-                <div className="message assistant-message thinking-message">
-                  <div className="message-label">
-                    Ask Nagesh AI
-                  </div>
+                <h2>
+                  Welcome to Ask Nagesh AI
+                </h2>
 
-                  <div className="thinking-content">
-                    <span>Thinking</span>
+                <p>
+                  Ask a question about Nagesh's
+                  experience, skills, projects,
+                  education, or AI journey.
+                </p>
 
-                    <span className="thinking-dots">
-                      <span>.</span>
-                      <span>.</span>
-                      <span>.</span>
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Streaming Assistant Response */}
-              {response && (
-                <div className="message assistant-message">
-                  <div className="message-label">
-                    Ask Nagesh AI
-                  </div>
-
-                  <div className="message-content markdown-content">
-                    <ReactMarkdown>
-                      {response}
-                    </ReactMarkdown>
-
-                    {/* Optional streaming cursor */}
-                    {loading && !isThinking && (
-                      <span className="streaming-cursor">
-                        ▍
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Error */}
-              {error && (
-                <div className="error-message">
-                  <strong>Something went wrong:</strong>{" "}
-                  {error}
-                </div>
-              )}
-
-              {/* Follow-up Suggestions */}
-              {response && !loading && !error && (
-                <div className="follow-up-section">
-                  <div className="follow-up-title">
-                    You might also ask
-                  </div>
-
-                  <div className="follow-up-buttons">
-                    {followUpQuestions.map((question) => (
+                <div className="suggestions">
+                  {followUpQuestions.map(
+                    (question) => (
                       <button
                         key={question}
                         type="button"
@@ -406,14 +369,189 @@ function App() {
                       >
                         {question}
                       </button>
-                    ))}
-                  </div>
+                    )
+                  )}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
 
-          {/* Input */}
+          {/* =====================================
+              Conversation
+          ====================================== */}
+
+          {(submittedMessage ||
+            response ||
+            loading) && (
+              <div className="conversation">
+                {/* User */}
+
+                {submittedMessage && (
+                  <div className="message user-message">
+                    <div className="message-label">
+                      You
+                    </div>
+
+                    <div className="message-content">
+                      {submittedMessage}
+                    </div>
+                  </div>
+                )}
+
+                {/* Thinking */}
+
+                {isThinking && (
+                  <div className="message assistant-message thinking-message">
+                    <div className="message-label">
+                      <span className="assistant-label-icon">
+                        ✦
+                      </span>
+                      Ask Nagesh AI
+                    </div>
+
+                    <div className="thinking-content">
+                      <span>Thinking</span>
+
+                      <span className="thinking-dots">
+                        <span>.</span>
+                        <span>.</span>
+                        <span>.</span>
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Assistant Response */}
+
+                {response && (
+                  <div className="message assistant-message response-message">
+                    <div className="message-label">
+                      <span className="assistant-label-icon">
+                        ✦
+                      </span>
+                      Ask Nagesh AI
+                    </div>
+
+                    <div className="markdown-content">
+                      <ReactMarkdown
+                        components={{
+                          ul: ({ children }) => (
+                            <div className="ai-document-list">
+                              {children}
+                            </div>
+                          ),
+
+                          ol: ({ children }) => (
+                            <div className="ai-document-list ai-numbered-list">
+                              {children}
+                            </div>
+                          ),
+
+                          li: ({
+                            children,
+                            node,
+                          }) => {
+                            const parentTag =
+                              node?.parent?.tagName;
+
+                            const isNested =
+                              parentTag === "li";
+
+                            return (
+                              <div
+                                className={
+                                  isNested
+                                    ? "ai-document-item ai-document-item-nested"
+                                    : "ai-document-item"
+                                }
+                              >
+                                <div className="ai-document-icon">
+                                  <span>
+                                    {isNested
+                                      ? "•"
+                                      : "✦"}
+                                  </span>
+                                </div>
+
+                                <div className="ai-document-content">
+                                  {children}
+                                </div>
+                              </div>
+                            );
+                          },
+
+                          strong: ({ children }) => (
+                            <strong className="ai-document-title">
+                              {children}
+                            </strong>
+                          ),
+                        }}
+                      >
+                        {response}
+                      </ReactMarkdown>
+
+                      {loading &&
+                        !isThinking && (
+                          <span className="streaming-cursor">
+                            ▍
+                          </span>
+                        )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Error */}
+
+                {error && (
+                  <div className="error-message">
+                    <strong>
+                      Something went wrong:
+                    </strong>{" "}
+                    {error}
+                  </div>
+                )}
+
+                {/* Follow-up */}
+
+                {response &&
+                  !loading &&
+                  !error && (
+                    <div className="follow-up-section">
+                      <div className="follow-up-title">
+                        You might also ask
+                      </div>
+
+                      <div className="follow-up-buttons">
+                        {followUpQuestions.map(
+                          (question) => (
+                            <button
+                              key={question}
+                              type="button"
+                              onClick={() =>
+                                handleFollowUpClick(
+                                  question
+                                )
+                              }
+                            >
+                              <span>
+                                {question}
+                              </span>
+
+                              <span className="follow-up-arrow">
+                                →
+                              </span>
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
+              </div>
+            )}
+
+          {/* =====================================
+              Input
+          ====================================== */}
+
           <form
             className="chat-input-container"
             onSubmit={handleSubmit}
@@ -421,26 +559,33 @@ function App() {
             <input
               type="text"
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) =>
+                setMessage(e.target.value)
+              }
               placeholder="Ask something about Nagesh..."
               disabled={loading}
             />
 
             <button
               type="submit"
-              disabled={!message.trim() || loading}
+              disabled={
+                !message.trim() || loading
+              }
             >
-              {loading ? "Thinking..." : "Ask"}
+              {loading ? "..." : "Ask"}
             </button>
           </form>
         </section>
       </main>
 
-      {/* Footer */}
+      {/* =========================================
+          Footer
+      ========================================== */}
+
       <footer className="footer">
         <p>
-          Ask Nagesh AI · Built by Nagesh using React,
-          Node.js and AI
+          Ask Nagesh AI · Built by Nagesh using
+          React, Node.js and AI
         </p>
       </footer>
     </div>
