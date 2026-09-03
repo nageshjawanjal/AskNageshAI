@@ -2,16 +2,17 @@ import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import "./App.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 function App() {
   const [message, setMessage] = useState("");
   const [submittedMessage, setSubmittedMessage] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
   const [error, setError] = useState("");
   const [provider, setProvider] = useState("openai");
   const [providerMessage, setProviderMessage] = useState("");
-
-  const API_URL = import.meta.env.VITE_API_URL;
 
   const followUpQuestions = [
     "What are Nagesh's strongest technical skills?",
@@ -23,13 +24,24 @@ function App() {
     if (provider === "gemini") return "Gemini";
     if (provider === "openai") return "GPT";
     if (provider === "xai") return "xAI Grok";
-
     return provider;
   };
 
-  // ===============================
-  // Chat Submit - Streaming
-  // ===============================
+  const handleProviderChange = (e) => {
+    const selectedProvider = e.target.value;
+
+    if (selectedProvider === "xai") {
+      setProviderMessage(
+        "xAI Grok is currently unavailable. Please select Gemini or GPT."
+      );
+
+      setProvider("gemini");
+      return;
+    }
+
+    setProvider(selectedProvider);
+    setProviderMessage("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,12 +51,14 @@ function App() {
     const userMessage = message.trim();
 
     setSubmittedMessage(userMessage);
+
+    // Start request state
     setLoading(true);
+    setIsThinking(true);
+
     setResponse("");
     setError("");
     setProviderMessage("");
-
-    // Clear input immediately after submit
     setMessage("");
 
     try {
@@ -65,17 +79,13 @@ function App() {
         }),
       });
 
-      // ===============================
-      // Handle HTTP Errors
-      // ===============================
-
       if (!res.ok) {
         let data = {};
 
         try {
           data = await res.json();
         } catch {
-          // Ignore JSON parsing error
+          // Ignore JSON parsing errors
         }
 
         throw new Error(
@@ -83,26 +93,15 @@ function App() {
         );
       }
 
-      // ===============================
-      // Check Streaming Support
-      // ===============================
-
       if (!res.body) {
-        throw new Error(
-          "Streaming is not supported by this response."
-        );
+        throw new Error("Streaming is not supported by this response.");
       }
 
       const reader = res.body.getReader();
-
       const decoder = new TextDecoder();
 
       let buffer = "";
       let fullResponse = "";
-
-      // ===============================
-      // Read Stream
-      // ===============================
 
       while (true) {
         const { value, done } = await reader.read();
@@ -117,7 +116,7 @@ function App() {
 
         const events = buffer.split("\n\n");
 
-        // Keep incomplete SSE event for next chunk
+        // Keep incomplete SSE event for the next chunk
         buffer = events.pop() || "";
 
         for (const event of events) {
@@ -137,20 +136,23 @@ function App() {
             continue;
           }
 
-          // ===============================
-          // Streaming Text Chunk
-          // ===============================
-
+          // -----------------------------------------
+          // First streamed text chunk
+          // -----------------------------------------
           if (data.type === "delta" && data.text) {
+            // IMPORTANT:
+            // Hide "Thinking..." as soon as the first
+            // response text arrives.
+            setIsThinking(false);
+
             fullResponse += data.text;
 
             setResponse(fullResponse);
           }
 
-          // ===============================
-          // Streaming Error
-          // ===============================
-
+          // -----------------------------------------
+          // Streaming error
+          // -----------------------------------------
           if (data.type === "error") {
             throw new Error(
               data.error ||
@@ -158,20 +160,20 @@ function App() {
             );
           }
 
-          // ===============================
-          // Streaming Completed
-          // ===============================
-
+          // -----------------------------------------
+          // Streaming completed
+          // -----------------------------------------
           if (data.type === "done") {
+            setIsThinking(false);
             setLoading(false);
           }
         }
       }
 
-      // ===============================
-      // Process Final Buffered Event
-      // ===============================
+      // Flush any remaining UTF-8 characters
+      buffer += decoder.decode();
 
+      // Process final incomplete event if present
       if (buffer.trim()) {
         const line = buffer
           .split("\n")
@@ -184,19 +186,22 @@ function App() {
             const data = JSON.parse(jsonData);
 
             if (data.type === "delta" && data.text) {
+              setIsThinking(false);
+
               fullResponse += data.text;
 
               setResponse(fullResponse);
             }
+
+            if (data.type === "done") {
+              setIsThinking(false);
+              setLoading(false);
+            }
           } catch {
-            // Ignore malformed final event
+            // Ignore incomplete/invalid final SSE data
           }
         }
       }
-
-      // ===============================
-      // Empty Response Check
-      // ===============================
 
       if (!fullResponse) {
         throw new Error("The AI returned an empty response.");
@@ -204,96 +209,48 @@ function App() {
     } catch (err) {
       console.error("Chat request failed:", err);
 
+      setIsThinking(false);
+
       if (err instanceof TypeError) {
         setError(
           "Unable to connect to the AI service. Please check the backend URL or CORS configuration."
         );
       } else {
         setError(
-          err.message || "Something went wrong. Please try again."
+          err.message ||
+          "Something went wrong. Please try again."
         );
       }
     } finally {
       setLoading(false);
+      setIsThinking(false);
     }
   };
 
-  // ===============================
-  // Provider Change
-  // ===============================
+  const handleFollowUpClick = (question) => {
+    if (loading) return;
 
-  const handleProviderChange = (e) => {
-    const selectedProvider = e.target.value;
-
-    // xAI is currently disabled
-    if (selectedProvider === "xai") {
-      setProviderMessage(
-        "xAI Grok isn't available in this demo yet."
-      );
-
-      setProvider("gemini");
-      setResponse("");
-      setError("");
-      setLoading(false);
-
-      return;
-    }
-
-    setProvider(selectedProvider);
-    setProviderMessage("");
-    setResponse("");
-    setError("");
-  };
-
-  // ===============================
-  // Suggestion Click
-  // ===============================
-
-  const handleSuggestionClick = (question) => {
     setMessage(question);
-    setError("");
   };
 
   return (
     <div className="app">
-      {/* ===============================
-          Navbar
-      =============================== */}
+      {/* Navbar */}
+      <nav className="navbar">
+        <div className="navbar-container">
+          <div className="logo">Ask Nagesh AI</div>
 
-      <header className="navbar">
-        <div className="logo">
-          <span className="logo-mark">N</span>
-
-          <div className="logo-text">
-            <span className="logo-title">Ask Nagesh</span>
-
-            <span className="logo-subtitle">
-              AI Portfolio Assistant
-            </span>
+          <div className="nav-status">
+            <span className="status-dot"></span>
+            <span>Online</span>
           </div>
         </div>
+      </nav>
 
-        <div className="status">
-          <span className="status-dot"></span>
-          AI Assistant
-        </div>
-      </header>
-
-      {/* ===============================
-          Main
-      =============================== */}
-
-      <main className="main">
-        {/* ===============================
-            Hero
-        =============================== */}
-
-        <section className="hero">
-          <div className="badge">
-            <span>✦</span>
-            AI-Powered Portfolio
-          </div>
-
+      {/* Main */}
+      <main className="main-container">
+        {/* Hero */}
+        <section className="hero-section">
           <h1>
             <span className="hero-title-main">Ask me</span>
             <br />
@@ -302,277 +259,189 @@ function App() {
             </span>
           </h1>
 
-          <p className="subtitle">
-            Explore my experience, skills, projects, and journey
-            through an AI-powered conversation.
+          <p className="hero-description">
+            An AI-powered assistant that knows about Nagesh's
+            professional experience, technical skills, projects,
+            and background.
           </p>
         </section>
 
-        {/* ===============================
-            Chat Container
-        =============================== */}
-
+        {/* Chat Container */}
         <section className="chat-container">
-          {/* ===============================
-              Chat Header
-          =============================== */}
+          {/* Provider Selector */}
+          <div className="chat-toolbar">
+            <div className="provider-selector">
+              <label htmlFor="provider">AI Model</label>
 
-          <div className="chat-header">
-            <div className="chat-profile">
-              <div className="avatar">N</div>
-
-              <div>
-                <h2>Ask Nagesh</h2>
-                <p>AI Portfolio Assistant</p>
-              </div>
+              <select
+                id="provider"
+                value={provider}
+                onChange={handleProviderChange}
+                disabled={loading}
+              >
+                <option value="gemini">Gemini</option>
+                <option value="openai">GPT</option>
+                <option value="xai">xAI Grok</option>
+              </select>
             </div>
 
-            <div className="chat-actions">
-              <div className="llm-selector">
-                <label htmlFor="llm">LLM</label>
-
-                <select
-                  id="llm"
-                  value={provider}
-                  onChange={handleProviderChange}
-                  disabled={loading}
-                >
-                  <option value="gemini">Gemini</option>
-                  <option value="openai">GPT</option>
-                  <option value="xai">xAI Grok</option>
-                </select>
-              </div>
-
-              <span className="online">
-                <span className="online-dot"></span>
-                Online
-              </span>
+            <div className="provider-status">
+              Using {getProviderName()}
             </div>
           </div>
 
-          {/* ===============================
-              Provider Message
-          =============================== */}
-
+          {/* Provider Message */}
           {providerMessage && (
             <div className="provider-message">
-              <div className="provider-message-icon">ⓘ</div>
+              {providerMessage}
+            </div>
+          )}
 
-              <div>
-                <strong>
-                  xAI Grok isn't available in this demo yet.
-                </strong>
+          {/* Welcome State */}
+          {!submittedMessage && !loading && !response && (
+            <div className="welcome-section">
+              <div className="welcome-icon">✦</div>
 
-                <p>
-                  Grok currently requires paid API access, so this
-                  provider is disabled for now.
-                </p>
+              <h2>Welcome to Ask Nagesh AI</h2>
 
-                <strong>
-                  Gemini and GPT are available and ready to use.
-                </strong>
+              <p>
+                Ask a question about Nagesh's experience,
+                skills, projects, education, or AI journey.
+              </p>
+
+              <div className="suggestions">
+                {followUpQuestions.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    onClick={() =>
+                      handleFollowUpClick(question)
+                    }
+                  >
+                    {question}
+                  </button>
+                ))}
               </div>
             </div>
           )}
 
-          {/* ===============================
-              Chat Body
-          =============================== */}
+          {/* Conversation */}
+          {(submittedMessage || response || loading) && (
+            <div className="conversation">
+              {/* User Message */}
+              {submittedMessage && (
+                <div className="message user-message">
+                  <div className="message-label">You</div>
 
-          <div className="chat-body">
-            {/* ===============================
-                Welcome
-            =============================== */}
-
-            {!submittedMessage &&
-              !response &&
-              !loading &&
-              !error && (
-                <div className="welcome">
-                  <div className="welcome-icon">✦</div>
-
-                  <h3>How can I help?</h3>
-
-                  <p>
-                    Ask anything about my professional experience,
-                    technical skills, or projects.
-                  </p>
-
-                  <div className="suggestions">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleSuggestionClick(
-                          "Tell me about Nagesh's experience"
-                        )
-                      }
-                    >
-                      Tell me about your experience
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleSuggestionClick(
-                          "What technologies does Nagesh work with?"
-                        )
-                      }
-                    >
-                      What technologies do you use?
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleSuggestionClick(
-                          "Tell me about your AI projects"
-                        )
-                      }
-                    >
-                      Tell me about your AI projects
-                    </button>
+                  <div className="message-content">
+                    {submittedMessage}
                   </div>
                 </div>
               )}
 
-            {/* ===============================
-                User Message
-            =============================== */}
-
-            {submittedMessage && (
-              <div className="message user-message">
-                {submittedMessage}
-              </div>
-            )}
-
-            {/* ===============================
-                Loading / Thinking
-            =============================== */}
-
-            {loading && !response && (
-              <div className="assistant-message loading-message">
-                <div className="assistant-label">
-                  <div className="small-avatar">N</div>
-
-                  <div>
-                    <span>Ask Nagesh AI</span>
-                    <small>{getProviderName()}</small>
-                  </div>
-                </div>
-
-                <div className="typing">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-              </div>
-            )}
-
-            {/* ===============================
-                AI Response
-            =============================== */}
-
-            {response && (
-              <>
-                <div className="assistant-message">
-                  <div className="assistant-label">
-                    <div className="small-avatar">N</div>
-
-                    <div>
-                      <span>Ask Nagesh AI</span>
-                      <small>{getProviderName()}</small>
-                    </div>
+              {/* Thinking State */}
+              {isThinking && (
+                <div className="message assistant-message thinking-message">
+                  <div className="message-label">
+                    Ask Nagesh AI
                   </div>
 
-                  <div className="response-content">
-                    <ReactMarkdown>{response}</ReactMarkdown>
+                  <div className="thinking-content">
+                    <span>Thinking</span>
+
+                    <span className="thinking-dots">
+                      <span>.</span>
+                      <span>.</span>
+                      <span>.</span>
+                    </span>
                   </div>
                 </div>
+              )}
 
-                {/* ===============================
-                    Follow-up Questions
-                =============================== */}
+              {/* Streaming Assistant Response */}
+              {response && (
+                <div className="message assistant-message">
+                  <div className="message-label">
+                    Ask Nagesh AI
+                  </div>
 
-                <div className="follow-up">
+                  <div className="message-content markdown-content">
+                    <ReactMarkdown>
+                      {response}
+                    </ReactMarkdown>
+
+                    {/* Optional streaming cursor */}
+                    {loading && !isThinking && (
+                      <span className="streaming-cursor">
+                        ▍
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Error */}
+              {error && (
+                <div className="error-message">
+                  <strong>Something went wrong:</strong>{" "}
+                  {error}
+                </div>
+              )}
+
+              {/* Follow-up Suggestions */}
+              {response && !loading && !error && (
+                <div className="follow-up-section">
                   <div className="follow-up-title">
                     You might also ask
                   </div>
 
-                  <div className="follow-up-list">
+                  <div className="follow-up-buttons">
                     {followUpQuestions.map((question) => (
                       <button
                         key={question}
                         type="button"
                         onClick={() =>
-                          handleSuggestionClick(question)
+                          handleFollowUpClick(question)
                         }
                       >
-                        <span>{question}</span>
-
-                        <span className="follow-up-arrow">
-                          →
-                        </span>
+                        {question}
                       </button>
                     ))}
                   </div>
                 </div>
-              </>
-            )}
+              )}
+            </div>
+          )}
 
-            {/* ===============================
-                Error
-            =============================== */}
-
-            {error && (
-              <div className="error-message">
-                {error}
-              </div>
-            )}
-          </div>
-
-          {/* ===============================
-              Input
-          =============================== */}
-
+          {/* Input */}
           <form
-            className="input-area"
+            className="chat-input-container"
             onSubmit={handleSubmit}
           >
             <input
               type="text"
-              placeholder="Ask something about Nagesh..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              placeholder="Ask something about Nagesh..."
               disabled={loading}
             />
 
             <button
               type="submit"
               disabled={!message.trim() || loading}
-              className="send-button"
             >
-              {loading ? "..." : "↑"}
+              {loading ? "Thinking..." : "Ask"}
             </button>
           </form>
         </section>
-
-        {/* ===============================
-            Disclaimer
-        =============================== */}
-
-        <p className="disclaimer">
-          Ask Nagesh AI answers questions based on Nagesh's
-          professional information.
-        </p>
       </main>
 
-      {/* ===============================
-          Footer
-      =============================== */}
-
-      <footer>
-        <span>Built with React + Node.js + AI</span>
-        <span>© {new Date().getFullYear()} Nagesh</span>
+      {/* Footer */}
+      <footer className="footer">
+        <p>
+          Ask Nagesh AI · Built by Nagesh using React,
+          Node.js and AI
+        </p>
       </footer>
     </div>
   );
