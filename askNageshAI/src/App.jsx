@@ -1,8 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import "./App.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
+
+const thinkingMessages = [
+  "Thinking...",
+  "Just a sec...",
+  "Putting the answer together...",
+  "Almost there...",
+  "Preparing your response...",
+];
 
 function App() {
   const [message, setMessage] = useState("");
@@ -10,6 +18,9 @@ function App() {
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const [thinkingMessage, setThinkingMessage] = useState(
+    thinkingMessages[0]
+  );
   const [error, setError] = useState("");
   const [provider, setProvider] = useState("openai");
   const [providerMessage, setProviderMessage] = useState("");
@@ -19,6 +30,53 @@ function App() {
     "Tell me about Nagesh's current project",
     "What AI experience does Nagesh have?",
   ];
+
+  /*
+    Rotate the thinking message while we wait
+    for the first streamed response chunk.
+  */
+  useEffect(() => {
+    if (!isThinking) {
+      return;
+    }
+
+    let currentIndex = 0;
+    let timer;
+
+    setThinkingMessage(thinkingMessages[0]);
+
+    const scheduleNextMessage = () => {
+      const delay =
+        currentIndex === 0
+          ? 2000
+          : 2500;
+
+      timer = setTimeout(() => {
+        currentIndex += 1;
+
+        /*
+          Stay on the last message instead of
+          looping back to "Thinking..."
+        */
+        if (
+          currentIndex <
+          thinkingMessages.length
+        ) {
+          setThinkingMessage(
+            thinkingMessages[currentIndex]
+          );
+
+          scheduleNextMessage();
+        }
+      }, delay);
+    };
+
+    scheduleNextMessage();
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isThinking]);
 
   const getProviderName = () => {
     if (provider === "gemini") return "Gemini";
@@ -59,8 +117,10 @@ function App() {
     const userMessage = message.trim();
 
     setSubmittedMessage(userMessage);
+
     setLoading(true);
     setIsThinking(true);
+    setThinkingMessage(thinkingMessages[0]);
 
     setResponse("");
     setError("");
@@ -74,16 +134,21 @@ function App() {
         );
       }
 
-      const res = await fetch(`${API_URL}/api/chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: userMessage,
-          provider,
-        }),
-      });
+      const res = await fetch(
+        `${API_URL}/api/chat`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+          body: JSON.stringify({
+            message: userMessage,
+            provider,
+          }),
+        }
+      );
 
       if (!res.ok) {
         let data = {};
@@ -95,12 +160,15 @@ function App() {
         }
 
         throw new Error(
-          data.error || `Request failed with status ${res.status}`
+          data.error ||
+          `Request failed with status ${res.status}`
         );
       }
 
       if (!res.body) {
-        throw new Error("Streaming is not supported by this response.");
+        throw new Error(
+          "Streaming is not supported by this response."
+        );
       }
 
       const reader = res.body.getReader();
@@ -110,7 +178,8 @@ function App() {
       let fullResponse = "";
 
       while (true) {
-        const { value, done } = await reader.read();
+        const { value, done } =
+          await reader.read();
 
         if (done) {
           break;
@@ -122,17 +191,23 @@ function App() {
 
         const events = buffer.split("\n\n");
 
-        // Keep incomplete SSE event for next iteration
+        // Keep incomplete SSE event
+        // for the next iteration
         buffer = events.pop() || "";
 
         for (const event of events) {
           const line = event
             .split("\n")
-            .find((item) => item.startsWith("data: "));
+            .find((item) =>
+              item.startsWith("data: ")
+            );
 
           if (!line) continue;
 
-          const jsonData = line.replace("data: ", "");
+          const jsonData = line.replace(
+            "data: ",
+            ""
+          );
 
           let data;
 
@@ -142,15 +217,27 @@ function App() {
             continue;
           }
 
-          // First streamed chunk
-          if (data.type === "delta" && data.text) {
+          /*
+            FIRST RESPONSE CHUNK
+
+            As soon as the first streamed
+            text arrives, remove the
+            rotating thinking message.
+          */
+          if (
+            data.type === "delta" &&
+            data.text
+          ) {
             setIsThinking(false);
 
             fullResponse += data.text;
+
             setResponse(fullResponse);
           }
 
-          // Stream error
+          /*
+            STREAM ERROR
+          */
           if (data.type === "error") {
             throw new Error(
               data.error ||
@@ -158,7 +245,9 @@ function App() {
             );
           }
 
-          // Stream completed
+          /*
+            STREAM COMPLETED
+          */
           if (data.type === "done") {
             setIsThinking(false);
             setLoading(false);
@@ -166,24 +255,37 @@ function App() {
         }
       }
 
-      // Flush decoder
+      /*
+        Flush decoder
+      */
       buffer += decoder.decode();
 
       if (buffer.trim()) {
         const line = buffer
           .split("\n")
-          .find((item) => item.startsWith("data: "));
+          .find((item) =>
+            item.startsWith("data: ")
+          );
 
         if (line) {
-          const jsonData = line.replace("data: ", "");
+          const jsonData = line.replace(
+            "data: ",
+            ""
+          );
 
           try {
-            const data = JSON.parse(jsonData);
+            const data = JSON.parse(
+              jsonData
+            );
 
-            if (data.type === "delta" && data.text) {
+            if (
+              data.type === "delta" &&
+              data.text
+            ) {
               setIsThinking(false);
 
               fullResponse += data.text;
+
               setResponse(fullResponse);
             }
 
@@ -198,10 +300,15 @@ function App() {
       }
 
       if (!fullResponse) {
-        throw new Error("The AI returned an empty response.");
+        throw new Error(
+          "The AI returned an empty response."
+        );
       }
     } catch (err) {
-      console.error("Chat request failed:", err);
+      console.error(
+        "Chat request failed:",
+        err
+      );
 
       setIsThinking(false);
 
@@ -230,7 +337,9 @@ function App() {
       <nav className="navbar">
         <div className="navbar-container">
           <div className="logo">
-            <div className="logo-mark">N</div>
+            <div className="logo-mark">
+              N
+            </div>
 
             <div className="logo-text">
               <div className="logo-title">
@@ -265,7 +374,6 @@ function App() {
             AI-powered portfolio
           </div>
 
-          {/* FIXED HERO STRUCTURE */}
           <h1 className="hero-title">
             <span className="hero-title-main">
               Ask me
@@ -277,8 +385,9 @@ function App() {
           </h1>
 
           <p className="hero-description">
-            Ask about Nagesh's professional experience,
-            technical skills, projects, education, or AI
+            Ask about Nagesh's professional
+            experience, technical skills,
+            projects, education, or AI
             journey.
           </p>
         </section>
@@ -299,12 +408,22 @@ function App() {
               <select
                 id="provider"
                 value={provider}
-                onChange={handleProviderChange}
+                onChange={
+                  handleProviderChange
+                }
                 disabled={loading}
               >
-                <option value="openai">GPT</option>
-                <option value="gemini">Gemini</option>
-                <option value="xai">xAI Grok</option>
+                <option value="openai">
+                  GPT
+                </option>
+
+                <option value="gemini">
+                  Gemini
+                </option>
+
+                <option value="xai">
+                  xAI Grok
+                </option>
               </select>
             </div>
 
@@ -321,7 +440,9 @@ function App() {
                 i
               </div>
 
-              <div>{providerMessage}</div>
+              <div>
+                {providerMessage}
+              </div>
             </div>
           )}
 
@@ -342,9 +463,10 @@ function App() {
                 </h2>
 
                 <p>
-                  Ask a question about Nagesh's
-                  experience, skills, projects,
-                  education, or AI journey.
+                  Ask a question about
+                  Nagesh's experience, skills,
+                  projects, education, or AI
+                  journey.
                 </p>
 
                 <div className="suggestions">
@@ -354,7 +476,9 @@ function App() {
                         key={question}
                         type="button"
                         onClick={() =>
-                          handleFollowUpClick(question)
+                          handleFollowUpClick(
+                            question
+                          )
                         }
                       >
                         {question}
@@ -400,7 +524,12 @@ function App() {
                     </div>
 
                     <div className="thinking-content">
-                      <span>Thinking</span>
+                      <span
+                        key={thinkingMessage}
+                        className="thinking-text"
+                      >
+                        {thinkingMessage}
+                      </span>
 
                       <span className="thinking-dots">
                         <span>.</span>
@@ -438,9 +567,13 @@ function App() {
                             </div>
                           ),
 
-                          li: ({ children, node }) => {
+                          li: ({
+                            children,
+                            node,
+                          }) => {
                             const parentTag =
-                              node?.parent?.tagName;
+                              node?.parent
+                                ?.tagName;
 
                             const isNested =
                               parentTag === "li";
@@ -468,7 +601,9 @@ function App() {
                             );
                           },
 
-                          strong: ({ children }) => (
+                          strong: ({
+                            children,
+                          }) => (
                             <strong className="ai-document-title">
                               {children}
                             </strong>
