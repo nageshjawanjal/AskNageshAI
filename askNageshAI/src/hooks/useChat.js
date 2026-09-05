@@ -4,27 +4,20 @@ import {
   PROVIDERS,
   PROVIDER_NAMES,
 } from "../constants/providers";
+import { createStreamingQueue } from "../utils/streamingQueue";
 
 function useChat() {
   const [message, setMessage] = useState("");
-  const [submittedMessage, setSubmittedMessage] =
-    useState("");
+  const [submittedMessage, setSubmittedMessage] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isThinking, setIsThinking] =
-    useState(false);
+  const [isThinking, setIsThinking] = useState(false);
   const [error, setError] = useState("");
-  const [provider, setProvider] = useState(
-    PROVIDERS.OPENAI
-  );
-  const [providerMessage, setProviderMessage] =
-    useState("");
+  const [provider, setProvider] = useState(PROVIDERS.OPENAI);
+  const [providerMessage, setProviderMessage] = useState("");
 
   const getProviderName = () => {
-    return (
-      PROVIDER_NAMES[provider] ||
-      provider
-    );
+    return PROVIDER_NAMES[provider] || provider;
   };
 
   const handleProviderChange = (e) => {
@@ -43,26 +36,20 @@ function useChat() {
     setProviderMessage("");
   };
 
-  const handleFollowUpClick = (question) => {
+  const handleSubmit = async (e, question) => {
+    e?.preventDefault();
+
     if (loading) {
       return;
     }
 
-    setMessage(question);
-    setError("");
-  };
+    const userMessage = (question ?? message).trim();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!message.trim() || loading) {
+    if (!userMessage) {
       return;
     }
 
-    const userMessage = message.trim();
-
     setSubmittedMessage(userMessage);
-
     setLoading(true);
     setIsThinking(true);
 
@@ -71,7 +58,11 @@ function useChat() {
     setProviderMessage("");
     setMessage("");
 
-    let fullResponse = "";
+    const streamingQueue = createStreamingQueue({
+      onChunk: (chunk) => {
+        setResponse((currentResponse) => currentResponse + chunk);
+      },
+    });
 
     try {
       await streamChat({
@@ -80,15 +71,12 @@ function useChat() {
 
         onDelta: (text) => {
           setIsThinking(false);
-
-          fullResponse += text;
-
-          setResponse(fullResponse);
+          streamingQueue.push(text);
         },
 
         onDone: () => {
-          setIsThinking(false);
-          setLoading(false);
+          // The queue is responsible for finishing the
+          // visual display of all streamed content.
         },
 
         onError: (errorMessage) => {
@@ -96,17 +84,16 @@ function useChat() {
         },
       });
 
-      if (!fullResponse) {
-        throw new Error(
-          "The AI returned an empty response."
-        );
+      await streamingQueue.finish();
+
+      if (!streamingQueue.hasDisplayedContent()) {
+        throw new Error("The AI returned an empty response.");
       }
     } catch (err) {
-      console.error(
-        "Chat request failed:",
-        err
-      );
+      console.error("Chat request failed:", err);
 
+      streamingQueue.clear();
+      setResponse("");
       setIsThinking(false);
 
       if (err instanceof TypeError) {
@@ -115,14 +102,21 @@ function useChat() {
         );
       } else {
         setError(
-          err.message ||
-            "Something went wrong. Please try again."
+          err.message || "Something went wrong. Please try again."
         );
       }
     } finally {
       setLoading(false);
       setIsThinking(false);
     }
+  };
+
+  const handleFollowUpClick = (question) => {
+    if (loading) {
+      return;
+    }
+
+    void handleSubmit(null, question);
   };
 
   return {
