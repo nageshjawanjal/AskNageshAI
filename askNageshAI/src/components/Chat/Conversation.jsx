@@ -5,57 +5,93 @@ import ErrorMessage from "./ErrorMessage";
 import FollowUpQuestions from "./FollowUpQuestions";
 
 function Conversation({
-    submittedMessage,
-    response,
-    loading,
-    isThinking,
-    thinkingMessage,
-    error,
-    followUpQuestions,
-    onFollowUpClick,
+  messages,
+  loading,
+  isThinking,
+  thinkingMessage,
+  error,
+  followUpQuestions,
+  onFollowUpClick,
 }) {
-    return (
-        <div className="conversation">
-            {submittedMessage && (
-                <UserMessage
-                    message={submittedMessage}
-                />
-            )}
+  const lastMessage =
+    messages[messages.length - 1];
 
-            {isThinking && (
-                <ThinkingMessage
-                    thinkingMessage={
-                        thinkingMessage
-                    }
-                />
-            )}
+  const lastAssistantMessage =
+    lastMessage?.role === "assistant"
+      ? lastMessage
+      : null;
 
-            {response && (
-                <AssistantMessage
-                    response={response}
-                    loading={loading}
-                    isThinking={isThinking}
-                />
-            )}
+  const hasResponse =
+    Boolean(lastAssistantMessage?.content);
 
-            {error && (
-                <ErrorMessage error={error} />
-            )}
+  return (
+    <div className="conversation">
+      {messages.map((item, index) => {
+        if (item.role === "user") {
+          return (
+            <UserMessage
+              key={`user-${index}`}
+              message={item.content}
+            />
+          );
+        }
 
-            {response &&
-                !loading &&
-                !error && (
-                    <FollowUpQuestions
-                        questions={
-                            followUpQuestions
-                        }
-                        onQuestionClick={
-                            onFollowUpClick
-                        }
-                    />
-                )}
-        </div>
-    );
+        /*
+         * The assistant message is rendered using
+         * the same component already used by V1.2 → 2.
+         */
+        if (item.role === "assistant") {
+          if (!item.content) {
+            return null;
+          }
+
+          const isLatest =
+            index ===
+            messages.length - 1;
+
+          return (
+            <AssistantMessage
+              key={`assistant-${index}`}
+              response={item.content}
+              loading={
+                isLatest && loading
+              }
+              isThinking={
+                isLatest && isThinking
+              }
+            />
+          );
+        }
+
+        return null;
+      })}
+
+      {isThinking && (
+        <ThinkingMessage
+          thinkingMessage={
+            thinkingMessage
+          }
+        />
+      )}
+
+      {error && (
+        <ErrorMessage error={error} />
+      )}
+
+      {hasResponse &&
+        !loading &&
+        !error && (
+          <FollowUpQuestions
+            questions={
+              followUpQuestions
+            }
+            onQuestionClick={
+              onFollowUpClick
+            }
+          />
+        )}
+    </div>
+  );
 }
 
 export default Conversation;

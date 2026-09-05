@@ -8,8 +8,7 @@ function ChatContainer({
   provider,
   loading,
   providerMessage,
-  submittedMessage,
-  response,
+  messages,
   isThinking,
   thinkingMessage,
   error,
@@ -21,13 +20,20 @@ function ChatContainer({
   onSubmit,
   getProviderName,
 }) {
+  const hasConversation =
+    messages.length > 0;
+
   return (
     <section className="chat-container">
       <ChatToolbar
         provider={provider}
         loading={loading}
-        onProviderChange={onProviderChange}
-        getProviderName={getProviderName}
+        onProviderChange={
+          onProviderChange
+        }
+        getProviderName={
+          getProviderName
+        }
       />
 
       {providerMessage && (
@@ -36,29 +42,24 @@ function ChatContainer({
         />
       )}
 
-      {!submittedMessage &&
-        !loading &&
-        !response && (
-          <WelcomeSection
-            followUpQuestions={
-              followUpQuestions
-            }
-            onFollowUpClick={
-              onFollowUpClick
-            }
-          />
-        )}
-
-      {(submittedMessage ||
-        response ||
-        loading) && (
-        <Conversation
-          submittedMessage={
-            submittedMessage
+      {!hasConversation && (
+        <WelcomeSection
+          followUpQuestions={
+            followUpQuestions
           }
-          response={response}
+          onFollowUpClick={
+            onFollowUpClick
+          }
+        />
+      )}
+
+      {hasConversation && (
+        <Conversation
+          messages={messages}
           loading={loading}
-          isThinking={isThinking}
+          isThinking={
+            isThinking
+          }
           thinkingMessage={
             thinkingMessage
           }

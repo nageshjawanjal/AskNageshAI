@@ -20,9 +20,11 @@ async function chatController(req, res) {
     const {
       message,
       provider = "gemini",
+      history = [],
     } = req.body;
 
-    const context = retrieveContext(message);
+    const context =
+      retrieveContext(message);
 
     setupSSE(res);
 
@@ -31,11 +33,18 @@ async function chatController(req, res) {
       provider,
     });
 
-    const streamProvider = providers[provider];
+    const streamProvider =
+      providers[provider];
+
+    if (!streamProvider) {
+      return res.end();
+    }
 
     await streamProvider({
       context,
       message,
+      history,
+
       onDelta: (text) => {
         sendSSE(res, {
           type: "delta",
@@ -50,7 +59,10 @@ async function chatController(req, res) {
 
     return res.end();
   } catch (error) {
-    console.error("LLM API Error:", error);
+    console.error(
+      "LLM API Error:",
+      error
+    );
 
     if (res.headersSent) {
       sendSSE(res, {

@@ -6,7 +6,9 @@ import Footer from "./components/Footer/Footer";
 import useChat from "./hooks/useChat";
 import useThinkingMessage from "./hooks/useThinkingMessage";
 
-import { FOLLOW_UP_QUESTIONS } from "./constants/followUpQuestions";
+import {
+  FOLLOW_UP_QUESTIONS,
+} from "./constants/followUpQuestions";
 
 import "./App.css";
 
@@ -14,8 +16,7 @@ function App() {
   const {
     message,
     setMessage,
-    submittedMessage,
-    response,
+    messages,
     loading,
     isThinking,
     error,
@@ -28,7 +29,9 @@ function App() {
   } = useChat();
 
   const thinkingMessage =
-    useThinkingMessage(isThinking);
+    useThinkingMessage(
+      isThinking
+    );
 
   return (
     <div className="app">
@@ -40,11 +43,10 @@ function App() {
         <ChatContainer
           provider={provider}
           loading={loading}
-          providerMessage={providerMessage}
-          submittedMessage={
-            submittedMessage
+          providerMessage={
+            providerMessage
           }
-          response={response}
+          messages={messages}
           isThinking={isThinking}
           thinkingMessage={
             thinkingMessage
@@ -60,7 +62,9 @@ function App() {
             handleFollowUpClick
           }
           message={message}
-          onMessageChange={setMessage}
+          onMessageChange={
+            setMessage
+          }
           onSubmit={handleSubmit}
           getProviderName={
             getProviderName
