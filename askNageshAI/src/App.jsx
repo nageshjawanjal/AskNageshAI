@@ -17,6 +17,7 @@ function App() {
     message,
     setMessage,
     messages,
+    followUpQuestions,
     loading,
     isThinking,
     error,
@@ -29,9 +30,7 @@ function App() {
   } = useChat();
 
   const thinkingMessage =
-    useThinkingMessage(
-      isThinking
-    );
+    useThinkingMessage(isThinking);
 
   return (
     <div className="app">
@@ -43,17 +42,15 @@ function App() {
         <ChatContainer
           provider={provider}
           loading={loading}
-          providerMessage={
-            providerMessage
-          }
+          providerMessage={providerMessage}
           messages={messages}
           isThinking={isThinking}
-          thinkingMessage={
-            thinkingMessage
-          }
+          thinkingMessage={thinkingMessage}
           error={error}
           followUpQuestions={
-            FOLLOW_UP_QUESTIONS
+            followUpQuestions.length > 0
+              ? followUpQuestions
+              : FOLLOW_UP_QUESTIONS
           }
           onProviderChange={
             handleProviderChange
@@ -62,13 +59,9 @@ function App() {
             handleFollowUpClick
           }
           message={message}
-          onMessageChange={
-            setMessage
-          }
+          onMessageChange={setMessage}
           onSubmit={handleSubmit}
-          getProviderName={
-            getProviderName
-          }
+          getProviderName={getProviderName}
         />
       </main>
 

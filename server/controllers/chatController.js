@@ -1,8 +1,18 @@
-const retrieveContext = require("../services/retrieval/retrieveContext");
+const retrieveContext =
+  require("../services/retrieval/retrieveContext");
 
-const streamGemini = require("../services/ai/geminiService");
-const streamOpenAI = require("../services/ai/openaiService");
-const streamXAI = require("../services/ai/xaiService");
+const streamGemini =
+  require("../services/ai/geminiService");
+
+const streamOpenAI =
+  require("../services/ai/openaiService");
+
+const streamXAI =
+  require("../services/ai/xaiService");
+
+const {
+  generateFollowUps,
+} = require("../services/ai/followUpService");
 
 const {
   setupSSE,
@@ -15,7 +25,10 @@ const providers = {
   xai: streamXAI,
 };
 
-async function chatController(req, res) {
+async function chatController(
+  req,
+  res
+) {
   try {
     const {
       message,
@@ -24,7 +37,19 @@ async function chatController(req, res) {
     } = req.body;
 
     const context =
-      retrieveContext(message);
+      retrieveContext(
+        message
+      );
+
+    const streamProvider =
+      providers[provider];
+
+    if (!streamProvider) {
+      return res.status(400).json({
+        error:
+          "Invalid LLM provider",
+      });
+    }
 
     setupSSE(res);
 
@@ -33,12 +58,12 @@ async function chatController(req, res) {
       provider,
     });
 
-    const streamProvider =
-      providers[provider];
-
-    if (!streamProvider) {
-      return res.end();
-    }
+    /*
+     * Collect the complete answer while
+     * still streaming every delta to the
+     * frontend.
+     */
+    let fullResponse = "";
 
     await streamProvider({
       context,
@@ -46,12 +71,56 @@ async function chatController(req, res) {
       history,
 
       onDelta: (text) => {
+        fullResponse += text;
+
         sendSSE(res, {
           type: "delta",
           text,
         });
       },
     });
+
+    /*
+     * Generate contextual follow-ups
+     * only after the main AI response
+     * has completed.
+     *
+     * Failure here must never break the
+     * already completed AI response.
+     */
+    try {
+      const followUpQuestions =
+        await generateFollowUps({
+          provider,
+          context,
+          message,
+          response:
+            fullResponse,
+          history,
+        });
+
+      if (
+        followUpQuestions.length >
+        0
+      ) {
+        sendSSE(res, {
+          type: "followups",
+          questions:
+            followUpQuestions,
+        });
+      }
+    } catch (followUpError) {
+      console.error(
+        "Follow-up generation failed:",
+        followUpError
+      );
+
+      /*
+       * Deliberately continue.
+       * The main AI response is already
+       * successful.
+       */
+    }
 
     sendSSE(res, {
       type: "done",
@@ -81,4 +150,5 @@ async function chatController(req, res) {
   }
 }
 
-module.exports = chatController;
+module.exports =
+  chatController;

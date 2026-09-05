@@ -1,14 +1,19 @@
 import { API_URL } from "../config/env";
 import { parseSSEEvent } from "../utils/sseParser";
 
-function processSSEEvent(event, callbacks) {
+function processSSEEvent(
+  event,
+  callbacks
+) {
   const {
     onDelta,
     onDone,
+    onFollowUps,
     onError,
   } = callbacks;
 
-  const data = parseSSEEvent(event);
+  const data =
+    parseSSEEvent(event);
 
   if (!data) {
     return;
@@ -22,11 +27,24 @@ function processSSEEvent(event, callbacks) {
     return;
   }
 
+  if (
+    data.type === "followups" &&
+    Array.isArray(
+      data.questions
+    )
+  ) {
+    onFollowUps?.(
+      data.questions
+    );
+    return;
+  }
+
   if (data.type === "error") {
     onError?.(
       data.error ||
         "The AI service is temporarily unavailable."
     );
+
     return;
   }
 
@@ -41,6 +59,7 @@ export async function streamChat({
   history = [],
   onDelta,
   onDone,
+  onFollowUps,
   onError,
 }) {
   if (!API_URL) {
@@ -49,28 +68,31 @@ export async function streamChat({
     );
   }
 
-  const response = await fetch(
-    `${API_URL}/api/chat`,
-    {
-      method: "POST",
+  const response =
+    await fetch(
+      `${API_URL}/api/chat`,
+      {
+        method: "POST",
 
-      headers: {
-        "Content-Type": "application/json",
-      },
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
 
-      body: JSON.stringify({
-        message,
-        provider,
-        history,
-      }),
-    }
-  );
+        body: JSON.stringify({
+          message,
+          provider,
+          history,
+        }),
+      }
+    );
 
   if (!response.ok) {
     let data = {};
 
     try {
-      data = await response.json();
+      data =
+        await response.json();
     } catch {
       // Ignore JSON parse failure.
     }
@@ -90,7 +112,8 @@ export async function streamChat({
   const reader =
     response.body.getReader();
 
-  const decoder = new TextDecoder();
+  const decoder =
+    new TextDecoder();
 
   let buffer = "";
 
@@ -99,43 +122,57 @@ export async function streamChat({
       const {
         value,
         done,
-      } = await reader.read();
+      } =
+        await reader.read();
 
       if (done) {
         break;
       }
 
-      buffer += decoder.decode(
-        value,
-        {
-          stream: true,
-        }
-      );
+      buffer +=
+        decoder.decode(
+          value,
+          {
+            stream: true,
+          }
+        );
 
-      const events = buffer.split(
-        /\r?\n\r?\n/
-      );
+      const events =
+        buffer.split(
+          /\r?\n\r?\n/
+        );
 
       buffer =
         events.pop() || "";
 
-      for (const event of events) {
-        processSSEEvent(event, {
-          onDelta,
-          onDone,
-          onError,
-        });
+      for (
+        const event of events
+      ) {
+        processSSEEvent(
+          event,
+          {
+            onDelta,
+            onDone,
+            onFollowUps,
+            onError,
+          }
+        );
       }
     }
 
-    buffer += decoder.decode();
+    buffer +=
+      decoder.decode();
 
     if (buffer.trim()) {
-      processSSEEvent(buffer, {
-        onDelta,
-        onDone,
-        onError,
-      });
+      processSSEEvent(
+        buffer,
+        {
+          onDelta,
+          onDone,
+          onFollowUps,
+          onError,
+        }
+      );
     }
   } finally {
     reader.releaseLock();

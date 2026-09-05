@@ -11,12 +11,20 @@ const MAX_HISTORY_MESSAGES = 6;
 function useChat() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
+
+  const [followUpQuestions, setFollowUpQuestions] =
+    useState([]);
+
   const [loading, setLoading] = useState(false);
-  const [isThinking, setIsThinking] = useState(false);
+  const [isThinking, setIsThinking] =
+    useState(false);
+
   const [error, setError] = useState("");
+
   const [provider, setProvider] = useState(
     PROVIDERS.OPENAI
   );
+
   const [providerMessage, setProviderMessage] =
     useState("");
 
@@ -28,22 +36,35 @@ function useChat() {
   };
 
   const handleProviderChange = (e) => {
-    const selectedProvider = e.target.value;
+    const selectedProvider =
+      e.target.value;
 
-    if (selectedProvider === PROVIDERS.XAI) {
+    if (
+      selectedProvider ===
+      PROVIDERS.XAI
+    ) {
       setProviderMessage(
         "xAI Grok is currently unavailable. Please select Gemini or GPT."
       );
 
-      setProvider(PROVIDERS.GEMINI);
+      setProvider(
+        PROVIDERS.GEMINI
+      );
+
       return;
     }
 
-    setProvider(selectedProvider);
+    setProvider(
+      selectedProvider
+    );
+
     setProviderMessage("");
   };
 
-  const handleSubmit = async (e, question) => {
+  const handleSubmit = async (
+    e,
+    question
+  ) => {
     e?.preventDefault();
 
     if (loading) {
@@ -58,39 +79,53 @@ function useChat() {
       return;
     }
 
-    /*
-     * Send only completed previous messages to the backend.
-     * The current question is sent separately.
-     */
-    const conversationHistory = messages
-      .filter(
-        (item) =>
-          item.content &&
-          (item.role === "user" ||
-            item.role === "assistant")
-      )
-      .slice(-MAX_HISTORY_MESSAGES)
-      .map(({ role, content }) => ({
-        role,
-        content,
-      }));
+    const conversationHistory =
+      messages
+        .filter(
+          (item) =>
+            item.content &&
+            (
+              item.role === "user" ||
+              item.role === "assistant"
+            )
+        )
+        .slice(
+          -MAX_HISTORY_MESSAGES
+        )
+        .map(
+          ({
+            role,
+            content,
+          }) => ({
+            role,
+            content,
+          })
+        );
 
     /*
-     * Add the current user message and an empty
-     * assistant message immediately so the UI can
-     * keep using the existing conversation layout.
+     * Follow-up questions belong to the
+     * latest completed response.
+     *
+     * Clear them while the new response
+     * is being generated.
      */
-    setMessages((currentMessages) => [
-      ...currentMessages,
-      {
-        role: "user",
-        content: userMessage,
-      },
-      {
-        role: "assistant",
-        content: "",
-      },
-    ]);
+    setFollowUpQuestions([]);
+
+    setMessages(
+      (currentMessages) => [
+        ...currentMessages,
+
+        {
+          role: "user",
+          content: userMessage,
+        },
+
+        {
+          role: "assistant",
+          content: "",
+        },
+      ]
+    );
 
     setLoading(true);
     setIsThinking(true);
@@ -101,55 +136,90 @@ function useChat() {
 
     let fullResponse = "";
 
-    const streamingQueue = createStreamingQueue({
-      onChunk: (chunk) => {
-        fullResponse += chunk;
+    const streamingQueue =
+      createStreamingQueue({
+        onChunk: (chunk) => {
+          fullResponse += chunk;
 
-        setMessages((currentMessages) => {
-          const updatedMessages = [
-            ...currentMessages,
-          ];
+          setMessages(
+            (currentMessages) => {
+              const updatedMessages = [
+                ...currentMessages,
+              ];
 
-          const lastIndex =
-            updatedMessages.length - 1;
+              const lastIndex =
+                updatedMessages.length -
+                1;
 
-          if (
-            updatedMessages[lastIndex]?.role !==
-            "assistant"
-          ) {
-            return updatedMessages;
-          }
+              if (
+                updatedMessages[
+                  lastIndex
+                ]?.role !==
+                "assistant"
+              ) {
+                return updatedMessages;
+              }
 
-          updatedMessages[lastIndex] = {
-            ...updatedMessages[lastIndex],
-            content:
-              updatedMessages[lastIndex].content +
-              chunk,
-          };
+              updatedMessages[
+                lastIndex
+              ] = {
+                ...updatedMessages[
+                  lastIndex
+                ],
+                content:
+                  updatedMessages[
+                    lastIndex
+                  ].content +
+                  chunk,
+              };
 
-          return updatedMessages;
-        });
-      },
-    });
+              return updatedMessages;
+            }
+          );
+        },
+      });
 
     try {
       await streamChat({
         message: userMessage,
         provider,
-        history: conversationHistory,
+        history:
+          conversationHistory,
 
         onDelta: (text) => {
           setIsThinking(false);
-          streamingQueue.push(text);
+
+          streamingQueue.push(
+            text
+          );
+        },
+
+        onFollowUps: (
+          questions
+        ) => {
+          if (
+            Array.isArray(
+              questions
+            ) &&
+            questions.length > 0
+          ) {
+            setFollowUpQuestions(
+              questions
+            );
+          }
         },
 
         onDone: () => {
-          // UI completion happens after the
-          // display queue finishes.
+          // The streaming queue still needs
+          // to finish displaying the answer.
         },
 
-        onError: (errorMessage) => {
-          throw new Error(errorMessage);
+        onError: (
+          errorMessage
+        ) => {
+          throw new Error(
+            errorMessage
+          );
         },
       });
 
@@ -168,33 +238,38 @@ function useChat() {
 
       streamingQueue.clear();
 
-      /*
-       * Remove the empty assistant placeholder
-       * when the request fails before a response
-       * has been displayed.
-       */
-      setMessages((currentMessages) => {
-        const updatedMessages = [
-          ...currentMessages,
-        ];
+      setMessages(
+        (currentMessages) => {
+          const updatedMessages = [
+            ...currentMessages,
+          ];
 
-        const lastIndex =
-          updatedMessages.length - 1;
+          const lastIndex =
+            updatedMessages.length -
+            1;
 
-        if (
-          updatedMessages[lastIndex]?.role ===
-            "assistant" &&
-          !updatedMessages[lastIndex].content
-        ) {
-          updatedMessages.pop();
+          if (
+            updatedMessages[
+              lastIndex
+            ]?.role ===
+              "assistant" &&
+            !updatedMessages[
+              lastIndex
+            ].content
+          ) {
+            updatedMessages.pop();
+          }
+
+          return updatedMessages;
         }
+      );
 
-        return updatedMessages;
-      });
-
+      setFollowUpQuestions([]);
       setIsThinking(false);
 
-      if (err instanceof TypeError) {
+      if (
+        err instanceof TypeError
+      ) {
         setError(
           "Unable to connect to the AI service. Please check the backend URL or CORS configuration."
         );
@@ -210,12 +285,17 @@ function useChat() {
     }
   };
 
-  const handleFollowUpClick = (question) => {
+  const handleFollowUpClick = (
+    question
+  ) => {
     if (loading) {
       return;
     }
 
-    void handleSubmit(null, question);
+    void handleSubmit(
+      null,
+      question
+    );
   };
 
   return {
@@ -223,6 +303,8 @@ function useChat() {
     setMessage,
 
     messages,
+
+    followUpQuestions,
 
     loading,
     isThinking,

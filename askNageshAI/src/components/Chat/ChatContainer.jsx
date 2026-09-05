@@ -38,7 +38,9 @@ function ChatContainer({
 
       {providerMessage && (
         <ProviderMessage
-          message={providerMessage}
+          message={
+            providerMessage
+          }
         />
       )}
 
