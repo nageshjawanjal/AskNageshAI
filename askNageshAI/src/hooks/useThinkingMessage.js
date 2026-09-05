@@ -1,47 +1,61 @@
 import { useEffect, useState } from "react";
-import { THINKING_MESSAGES } from "../constants/thinkingMessages";
+
+export const THINKING_MESSAGES = [
+    "Thinking...",
+    "Just a sec...",
+    "Putting the answer together...",
+    "Almost there...",
+    "Preparing your response...",
+    "Still working on it...",
+    "Almost ready...",
+];
+
+const MESSAGE_DURATIONS = [
+    1200, // Thinking...
+    1800, // Just a sec...
+    2400, // Putting the answer together...
+    3000, // Almost there...
+    4000, // Preparing your response...
+    4000, // Still working on it...
+    4000, // Almost ready...
+];
 
 function useThinkingMessage(isThinking) {
-  const [thinkingMessage, setThinkingMessage] =
-    useState(THINKING_MESSAGES[0]);
+    const [thinkingMessage, setThinkingMessage] = useState(
+        THINKING_MESSAGES[0]
+    );
 
-  useEffect(() => {
-    if (!isThinking) {
-      return;
-    }
-
-    let currentIndex = 0;
-    let timer;
-
-    setThinkingMessage(THINKING_MESSAGES[0]);
-
-    const scheduleNextMessage = () => {
-      const delay =
-        currentIndex === 0 ? 2000 : 2500;
-
-      timer = setTimeout(() => {
-        currentIndex += 1;
-
-        if (
-          currentIndex < THINKING_MESSAGES.length
-        ) {
-          setThinkingMessage(
-            THINKING_MESSAGES[currentIndex]
-          );
-
-          scheduleNextMessage();
+    useEffect(() => {
+        if (!isThinking) {
+            setThinkingMessage(THINKING_MESSAGES[0]);
+            return undefined;
         }
-      }, delay);
-    };
 
-    scheduleNextMessage();
+        let messageIndex = 0;
+        let timerId;
 
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [isThinking]);
+        const showNextMessage = () => {
+            messageIndex = (messageIndex + 1) % THINKING_MESSAGES.length;
 
-  return thinkingMessage;
+            setThinkingMessage(THINKING_MESSAGES[messageIndex]);
+
+            timerId = window.setTimeout(
+                showNextMessage,
+                MESSAGE_DURATIONS[messageIndex]
+            );
+        };
+
+        timerId = window.setTimeout(
+            showNextMessage,
+            MESSAGE_DURATIONS[0]
+        );
+
+        return () => {
+            window.clearTimeout(timerId);
+        };
+    }, [isThinking]);
+
+    return thinkingMessage;
 }
 
 export default useThinkingMessage;
