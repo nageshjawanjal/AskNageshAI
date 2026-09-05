@@ -1,324 +1,359 @@
 import { useState } from "react";
 import { streamChat } from "../services/chatService";
 import {
-  PROVIDERS,
-  PROVIDER_NAMES,
+    PROVIDERS,
+    PROVIDER_NAMES,
 } from "../constants/providers";
 import { createStreamingQueue } from "../utils/streamingQueue";
 
 const MAX_HISTORY_MESSAGES = 6;
 
 function useChat() {
-  const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([]);
+    const [message, setMessage] =
+        useState("");
 
-  const [followUpQuestions, setFollowUpQuestions] =
-    useState([]);
+    const [messages, setMessages] =
+        useState([]);
 
-  const [loading, setLoading] = useState(false);
-  const [isThinking, setIsThinking] =
-    useState(false);
+    const [
+        followUpQuestions,
+        setFollowUpQuestions,
+    ] = useState([]);
 
-  const [error, setError] = useState("");
+    const [loading, setLoading] =
+        useState(false);
 
-  const [provider, setProvider] = useState(
-    PROVIDERS.OPENAI
-  );
+    const [isThinking, setIsThinking] =
+        useState(false);
 
-  const [providerMessage, setProviderMessage] =
-    useState("");
+    const [error, setError] =
+        useState("");
 
-  const getProviderName = () => {
-    return (
-      PROVIDER_NAMES[provider] ||
-      provider
-    );
-  };
+    const [provider, setProvider] =
+        useState(PROVIDERS.OPENAI);
 
-  const handleProviderChange = (e) => {
-    const selectedProvider =
-      e.target.value;
+    const [
+        providerMessage,
+        setProviderMessage,
+    ] = useState("");
 
-    if (
-      selectedProvider ===
-      PROVIDERS.XAI
-    ) {
-      setProviderMessage(
-        "xAI Grok is currently unavailable. Please select Gemini or GPT."
-      );
-
-      setProvider(
-        PROVIDERS.GEMINI
-      );
-
-      return;
-    }
-
-    setProvider(
-      selectedProvider
-    );
-
-    setProviderMessage("");
-  };
-
-  const handleSubmit = async (
-    e,
-    question
-  ) => {
-    e?.preventDefault();
-
-    if (loading) {
-      return;
-    }
-
-    const userMessage = (
-      question ?? message
-    ).trim();
-
-    if (!userMessage) {
-      return;
-    }
-
-    const conversationHistory =
-      messages
-        .filter(
-          (item) =>
-            item.content &&
-            (
-              item.role === "user" ||
-              item.role === "assistant"
-            )
-        )
-        .slice(
-          -MAX_HISTORY_MESSAGES
-        )
-        .map(
-          ({
-            role,
-            content,
-          }) => ({
-            role,
-            content,
-          })
+    const getProviderName = () => {
+        return (
+            PROVIDER_NAMES[provider] ||
+            provider
         );
+    };
 
-    /*
-     * Follow-up questions belong to the
-     * latest completed response.
-     *
-     * Clear them while the new response
-     * is being generated.
-     */
-    setFollowUpQuestions([]);
+    const handleProviderChange = (
+        e
+    ) => {
+        const selectedProvider =
+            e.target.value;
 
-    setMessages(
-      (currentMessages) => [
-        ...currentMessages,
-
-        {
-          role: "user",
-          content: userMessage,
-        },
-
-        {
-          role: "assistant",
-          content: "",
-        },
-      ]
-    );
-
-    setLoading(true);
-    setIsThinking(true);
-
-    setError("");
-    setProviderMessage("");
-    setMessage("");
-
-    let fullResponse = "";
-
-    const streamingQueue =
-      createStreamingQueue({
-        onChunk: (chunk) => {
-          fullResponse += chunk;
-
-          setMessages(
-            (currentMessages) => {
-              const updatedMessages = [
-                ...currentMessages,
-              ];
-
-              const lastIndex =
-                updatedMessages.length -
-                1;
-
-              if (
-                updatedMessages[
-                  lastIndex
-                ]?.role !==
-                "assistant"
-              ) {
-                return updatedMessages;
-              }
-
-              updatedMessages[
-                lastIndex
-              ] = {
-                ...updatedMessages[
-                  lastIndex
-                ],
-                content:
-                  updatedMessages[
-                    lastIndex
-                  ].content +
-                  chunk,
-              };
-
-              return updatedMessages;
-            }
-          );
-        },
-      });
-
-    try {
-      await streamChat({
-        message: userMessage,
-        provider,
-        history:
-          conversationHistory,
-
-        onDelta: (text) => {
-          setIsThinking(false);
-
-          streamingQueue.push(
-            text
-          );
-        },
-
-        onFollowUps: (
-          questions
-        ) => {
-          if (
-            Array.isArray(
-              questions
-            ) &&
-            questions.length > 0
-          ) {
-            setFollowUpQuestions(
-              questions
+        if (
+            selectedProvider ===
+            PROVIDERS.XAI
+        ) {
+            setProviderMessage(
+                "xAI Grok is currently unavailable. Please select Gemini or GPT."
             );
-          }
-        },
 
-        onDone: () => {
-          // The streaming queue still needs
-          // to finish displaying the answer.
-        },
+            setProvider(
+                PROVIDERS.GEMINI
+            );
 
-        onError: (
-          errorMessage
-        ) => {
-          throw new Error(
-            errorMessage
-          );
-        },
-      });
-
-      await streamingQueue.finish();
-
-      if (!fullResponse) {
-        throw new Error(
-          "The AI returned an empty response."
-        );
-      }
-    } catch (err) {
-      console.error(
-        "Chat request failed:",
-        err
-      );
-
-      streamingQueue.clear();
-
-      setMessages(
-        (currentMessages) => {
-          const updatedMessages = [
-            ...currentMessages,
-          ];
-
-          const lastIndex =
-            updatedMessages.length -
-            1;
-
-          if (
-            updatedMessages[
-              lastIndex
-            ]?.role ===
-              "assistant" &&
-            !updatedMessages[
-              lastIndex
-            ].content
-          ) {
-            updatedMessages.pop();
-          }
-
-          return updatedMessages;
+            return;
         }
-      );
 
-      setFollowUpQuestions([]);
-      setIsThinking(false);
-
-      if (
-        err instanceof TypeError
-      ) {
-        setError(
-          "Unable to connect to the AI service. Please check the backend URL or CORS configuration."
+        setProvider(
+            selectedProvider
         );
-      } else {
-        setError(
-          err.message ||
-            "Something went wrong. Please try again."
+
+        setProviderMessage("");
+    };
+
+    const handleSubmit = async (
+        e,
+        question
+    ) => {
+        e?.preventDefault();
+
+        if (loading) {
+            return;
+        }
+
+        const userMessage = (
+            question ?? message
+        ).trim();
+
+        if (!userMessage) {
+            return;
+        }
+
+        const conversationHistory =
+            messages
+                .filter(
+                    (item) =>
+                        item.content &&
+                        (
+                            item.role ===
+                                "user" ||
+                            item.role ===
+                                "assistant"
+                        )
+                )
+                .slice(
+                    -MAX_HISTORY_MESSAGES
+                )
+                .map(
+                    ({
+                        role,
+                        content,
+                    }) => ({
+                        role,
+                        content,
+                    })
+                );
+
+        setFollowUpQuestions(
+            []
         );
-      }
-    } finally {
-      setLoading(false);
-      setIsThinking(false);
-    }
-  };
 
-  const handleFollowUpClick = (
-    question
-  ) => {
-    if (loading) {
-      return;
-    }
+        /*
+         * Capture the exact time when
+         * the user submits the question.
+         *
+         * The timestamp is only used by
+         * the UI and is NOT sent to the AI.
+         */
+        const submittedAt =
+            new Date().toISOString();
 
-    void handleSubmit(
-      null,
-      question
-    );
-  };
+        setMessages(
+            (currentMessages) => [
+                ...currentMessages,
 
-  return {
-    message,
-    setMessage,
+                {
+                    role: "user",
+                    content:
+                        userMessage,
+                    timestamp:
+                        submittedAt,
+                },
 
-    messages,
+                {
+                    role: "assistant",
+                    content: "",
+                },
+            ]
+        );
 
-    followUpQuestions,
+        setLoading(true);
+        setIsThinking(true);
 
-    loading,
-    isThinking,
+        setError("");
+        setProviderMessage("");
+        setMessage("");
 
-    error,
+        let fullResponse = "";
 
-    provider,
-    providerMessage,
+        const streamingQueue =
+            createStreamingQueue({
+                onChunk: (chunk) => {
+                    fullResponse +=
+                        chunk;
 
-    getProviderName,
-    handleProviderChange,
-    handleFollowUpClick,
-    handleSubmit,
-  };
+                    setMessages(
+                        (
+                            currentMessages
+                        ) => {
+                            const updatedMessages =
+                                [
+                                    ...currentMessages,
+                                ];
+
+                            const lastIndex =
+                                updatedMessages.length -
+                                1;
+
+                            if (
+                                updatedMessages[
+                                    lastIndex
+                                ]?.role !==
+                                "assistant"
+                            ) {
+                                return updatedMessages;
+                            }
+
+                            updatedMessages[
+                                lastIndex
+                            ] = {
+                                ...updatedMessages[
+                                    lastIndex
+                                ],
+                                content:
+                                    updatedMessages[
+                                        lastIndex
+                                    ].content +
+                                    chunk,
+                            };
+
+                            return updatedMessages;
+                        }
+                    );
+                },
+            });
+
+        try {
+            await streamChat({
+                message:
+                    userMessage,
+                provider,
+                history:
+                    conversationHistory,
+
+                onDelta: (text) => {
+                    setIsThinking(
+                        false
+                    );
+
+                    streamingQueue.push(
+                        text
+                    );
+                },
+
+                onFollowUps: (
+                    questions
+                ) => {
+                    if (
+                        Array.isArray(
+                            questions
+                        ) &&
+                        questions.length >
+                            0
+                    ) {
+                        setFollowUpQuestions(
+                            questions
+                        );
+                    }
+                },
+
+                onDone: () => {
+                    // The streaming queue
+                    // finishes displaying
+                    // the response.
+                },
+
+                onError: (
+                    errorMessage
+                ) => {
+                    throw new Error(
+                        errorMessage
+                    );
+                },
+            });
+
+            await streamingQueue.finish();
+
+            if (!fullResponse) {
+                throw new Error(
+                    "The AI returned an empty response."
+                );
+            }
+        } catch (err) {
+            console.error(
+                "Chat request failed:",
+                err
+            );
+
+            streamingQueue.clear();
+
+            setMessages(
+                (currentMessages) => {
+                    const updatedMessages =
+                        [
+                            ...currentMessages,
+                        ];
+
+                    const lastIndex =
+                        updatedMessages.length -
+                        1;
+
+                    if (
+                        updatedMessages[
+                            lastIndex
+                        ]?.role ===
+                            "assistant" &&
+                        !updatedMessages[
+                            lastIndex
+                        ].content
+                    ) {
+                        updatedMessages.pop();
+                    }
+
+                    return updatedMessages;
+                }
+            );
+
+            setFollowUpQuestions(
+                []
+            );
+
+            setIsThinking(false);
+
+            if (
+                err instanceof
+                TypeError
+            ) {
+                setError(
+                    "Unable to connect to the AI service. Please check the backend URL or CORS configuration."
+                );
+            } else {
+                setError(
+                    err.message ||
+                        "Something went wrong. Please try again."
+                );
+            }
+        } finally {
+            setLoading(false);
+            setIsThinking(false);
+        }
+    };
+
+    const handleFollowUpClick = (
+        question
+    ) => {
+        if (loading) {
+            return;
+        }
+
+        void handleSubmit(
+            null,
+            question
+        );
+    };
+
+    return {
+        message,
+        setMessage,
+
+        messages,
+
+        followUpQuestions,
+
+        loading,
+        isThinking,
+
+        error,
+
+        provider,
+        providerMessage,
+
+        getProviderName,
+        handleProviderChange,
+        handleFollowUpClick,
+        handleSubmit,
+    };
 }
 
 export default useChat;

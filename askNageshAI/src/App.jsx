@@ -11,6 +11,7 @@ import {
 } from "./constants/followUpQuestions";
 
 import "./App.css";
+import "./styles/uiPolish.css";
 
 function App() {
   const {
@@ -42,10 +43,16 @@ function App() {
         <ChatContainer
           provider={provider}
           loading={loading}
-          providerMessage={providerMessage}
+          providerMessage={
+            providerMessage
+          }
           messages={messages}
-          isThinking={isThinking}
-          thinkingMessage={thinkingMessage}
+          isThinking={
+            isThinking
+          }
+          thinkingMessage={
+            thinkingMessage
+          }
           error={error}
           followUpQuestions={
             followUpQuestions.length > 0
@@ -59,9 +66,13 @@ function App() {
             handleFollowUpClick
           }
           message={message}
-          onMessageChange={setMessage}
+          onMessageChange={
+            setMessage
+          }
           onSubmit={handleSubmit}
-          getProviderName={getProviderName}
+          getProviderName={
+            getProviderName
+          }
         />
       </main>
 
