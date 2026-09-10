@@ -5,6 +5,11 @@ const {
 const INTENTS = {
     EXPERIENCE: "experience",
     TECHNOLOGY_EXPERIENCE: "technology_experience",
+    WORK_HISTORY: "work_history",
+    SKILLS: "skills",
+    EDUCATION: "education",
+    LANGUAGES: "languages",
+    PROJECTS: "projects",
     UNKNOWN: "unknown",
 };
 
@@ -17,7 +22,8 @@ function normalizeQuestion(question) {
 }
 
 function detectTechnologyExperience(question) {
-    const normalized = normalizeQuestion(question);
+    const normalized =
+        normalizeQuestion(question);
 
     const experiencePattern =
         /\b(experience|years?|months?|worked|working)\b/;
@@ -29,35 +35,43 @@ function detectTechnologyExperience(question) {
     const technologyPatterns = [
         {
             technology: "react",
-            pattern: /\breact(?:js|\.js)?\b/,
+            pattern:
+                /\breact(?:js|\.js)?\b/,
         },
         {
             technology: "javascript",
-            pattern: /\b(?:javascript|js)\b/,
+            pattern:
+                /\b(?:javascript|js)\b/,
         },
         {
             technology: "react native",
-            pattern: /\breact\s*native\b/,
+            pattern:
+                /\breact\s*native\b/,
         },
         {
             technology: "graphql",
-            pattern: /\bgraphql\b/,
+            pattern:
+                /\bgraphql\b/,
         },
         {
             technology: "firebase",
-            pattern: /\bfirebase\b/,
+            pattern:
+                /\bfirebase\b/,
         },
         {
             technology: "node.js",
-            pattern: /\b(?:node|nodejs|node\.js)\b/,
+            pattern:
+                /\b(?:node|nodejs|node\.js)\b/,
         },
         {
             technology: "azure devops",
-            pattern: /\bazure\s*devops\b/,
+            pattern:
+                /\bazure\s*devops\b/,
         },
         {
             technology: "azure pipelines",
-            pattern: /\bazure\s*pipelines?\b/,
+            pattern:
+                /\bazure\s*pipelines?\b/,
         },
     ];
 
@@ -82,7 +96,8 @@ function detectTechnologyExperience(question) {
 }
 
 function detectExperience(question) {
-    const normalized = normalizeQuestion(question);
+    const normalized =
+        normalizeQuestion(question);
 
     const experiencePatterns = [
         /\bhow many years\b.*\bexperience\b/,
@@ -108,6 +123,148 @@ function detectExperience(question) {
     };
 }
 
+function detectWorkHistory(question) {
+    const normalized =
+        normalizeQuestion(question);
+
+    const patterns = [
+        /\bwhere did\b.*\bwork\b/,
+        /\bwhere has\b.*\bworked\b/,
+        /\bwhere have\b.*\bworked\b/,
+        /\bwhich companies\b/,
+        /\bwhat companies\b/,
+        /\bcompanies\b.*\bworked\b/,
+        /\bwork history\b/,
+        /\bemployment history\b/,
+        /\bprevious companies\b/,
+        /\bprevious employers\b/,
+        /\bformer employers\b/,
+    ];
+
+    if (
+        patterns.some((pattern) =>
+            pattern.test(normalized)
+        )
+    ) {
+        return {
+            intent: INTENTS.WORK_HISTORY,
+        };
+    }
+
+    return null;
+}
+
+function detectSkills(question) {
+    const normalized =
+        normalizeQuestion(question);
+
+    const patterns = [
+        /\bwhat skills\b/,
+        /\bwhich skills\b/,
+        /\btechnical skills\b/,
+        /\bskills\b.*\bdoes\b/,
+        /\bskills\b.*\bhas\b/,
+        /\bskill set\b/,
+        /\btech stack\b/,
+        /\btechnology stack\b/,
+    ];
+
+    if (
+        patterns.some((pattern) =>
+            pattern.test(normalized)
+        )
+    ) {
+        return {
+            intent: INTENTS.SKILLS,
+        };
+    }
+
+    return null;
+}
+
+function detectEducation(question) {
+    const normalized =
+        normalizeQuestion(question);
+
+    const patterns = [
+        /\bwhat is\b.*\beducation\b/,
+        /\bwhat's\b.*\beducation\b/,
+        /\beducational background\b/,
+        /\beducation\b/,
+        /\bdegree\b/,
+        /\bcollege\b/,
+        /\buniversity\b/,
+        /\bstudied\b/,
+    ];
+
+    if (
+        patterns.some((pattern) =>
+            pattern.test(normalized)
+        )
+    ) {
+        return {
+            intent: INTENTS.EDUCATION,
+        };
+    }
+
+    return null;
+}
+
+function detectLanguages(question) {
+    const normalized =
+        normalizeQuestion(question);
+
+    const patterns = [
+        /\bwhat languages\b/,
+        /\bwhich languages\b/,
+        /\blanguages does\b/,
+        /\blanguages can\b/,
+        /\blanguages\b.*\bspeak\b/,
+        /\blanguages\b.*\bknow\b/,
+    ];
+
+    if (
+        patterns.some((pattern) =>
+            pattern.test(normalized)
+        )
+    ) {
+        return {
+            intent: INTENTS.LANGUAGES,
+        };
+    }
+
+    return null;
+}
+
+function detectProjects(question) {
+    const normalized =
+        normalizeQuestion(question);
+
+    const patterns = [
+        /\bwhat projects\b/,
+        /\bwhich projects\b/,
+        /\bprojects has\b/,
+        /\bprojects have\b/,
+        /\bprojects did\b/,
+        /\bprojects\b.*\bworked\b/,
+        /\bproject experience\b/,
+        /\bprojects\b.*\bbuilt\b/,
+        /\bapplications\b.*\bbuilt\b/,
+    ];
+
+    if (
+        patterns.some((pattern) =>
+            pattern.test(normalized)
+        )
+    ) {
+        return {
+            intent: INTENTS.PROJECTS,
+        };
+    }
+
+    return null;
+}
+
 function detectQueryIntent(question) {
     if (
         !question ||
@@ -130,6 +287,41 @@ function detectQueryIntent(question) {
 
     if (experience) {
         return experience;
+    }
+
+    const workHistory =
+        detectWorkHistory(question);
+
+    if (workHistory) {
+        return workHistory;
+    }
+
+    const skills =
+        detectSkills(question);
+
+    if (skills) {
+        return skills;
+    }
+
+    const education =
+        detectEducation(question);
+
+    if (education) {
+        return education;
+    }
+
+    const languages =
+        detectLanguages(question);
+
+    if (languages) {
+        return languages;
+    }
+
+    const projects =
+        detectProjects(question);
+
+    if (projects) {
+        return projects;
     }
 
     return {

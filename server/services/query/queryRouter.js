@@ -15,6 +15,11 @@ function routeQuery(question) {
     switch (intentResult.intent) {
         case INTENTS.EXPERIENCE:
         case INTENTS.TECHNOLOGY_EXPERIENCE:
+        case INTENTS.WORK_HISTORY:
+        case INTENTS.SKILLS:
+        case INTENTS.EDUCATION:
+        case INTENTS.LANGUAGES:
+        case INTENTS.PROJECTS:
             return {
                 type: ROUTE_TYPES.DETERMINISTIC,
                 ...intentResult,
