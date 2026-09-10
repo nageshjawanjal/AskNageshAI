@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "for f in $(find services -path \"*/tests/*.js\" -type f | sort); do node \"$f\" >/tmp/ask-nagesh-test.log 2>&1 || { cat /tmp/ask-nagesh-test.log; exit 1; }; done; echo \"\ud83c\udf89 ALL BACKEND TESTS PASSED\""
   },
   "keywords": [],
   "author": "",

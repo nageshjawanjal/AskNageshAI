@@ -25,14 +25,13 @@ const {
               SYSTEM_PROMPT,
           },
   
-          ...history,
-  
           {
             role: "user",
             content:
               buildUserPrompt(
                 context,
-                message
+                message,
+                history
               ),
           },
         ],

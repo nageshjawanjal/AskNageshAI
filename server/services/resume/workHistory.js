@@ -1,9 +1,55 @@
 const { getSection } = require("./resumeData");
 
-function getWorkHistory() {
-    const experienceSection = getSection(
-        "Professional Experience"
+function getField(content, field) {
+    const match = content.match(
+        new RegExp(
+            `-\\s*\\*\\*${field}:\\*\\*\\s*(.+)`,
+            "i"
+        )
     );
+
+    return match
+        ? match[1].trim()
+        : "";
+}
+
+function getResponsibilities(company) {
+    const subsection =
+        (company.subsections || []).find(
+            (item) =>
+                item.heading &&
+                item.heading
+                    .trim()
+                    .toLowerCase() ===
+                    "responsibilities and contributions"
+        );
+
+    if (
+        !subsection ||
+        !subsection.content
+    ) {
+        return [];
+    }
+
+    return subsection.content
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) =>
+            /^[-*]\s+/.test(line)
+        )
+        .map((line) =>
+            line
+                .replace(/^[-*]\s+/, "")
+                .trim()
+        )
+        .filter(Boolean);
+}
+
+function getWorkHistory() {
+    const experienceSection =
+        getSection(
+            "Professional Experience"
+        );
 
     if (!experienceSection) {
         throw new Error(
@@ -16,41 +62,101 @@ function getWorkHistory() {
             const content =
                 company.content || "";
 
-            const getField = (field) => {
-                const match = content.match(
-                    new RegExp(
-                        `-\\s*\\*\\*${field}:\\*\\*\\s*(.+)`,
-                        "i"
-                    )
+            const project =
+                getField(
+                    content,
+                    "Project"
+                ) ||
+                getField(
+                    content,
+                    "Client Project"
                 );
 
-                return match
-                    ? match[1].trim()
-                    : "";
-            };
-
             return {
-                company: company.heading,
-                role: getField("Role"),
-                location: getField("Location"),
-                period: getField("Period"),
-                project:
-                    getField("Project"),
+                company:
+                    company.heading,
+                role:
+                    getField(
+                        content,
+                        "Role"
+                    ),
+                location:
+                    getField(
+                        content,
+                        "Location"
+                    ),
+                period:
+                    getField(
+                        content,
+                        "Period"
+                    ),
+                project,
                 roleOnProject:
-                    getField("Role on Project"),
+                    getField(
+                        content,
+                        "Role on Project"
+                    ),
+                teamSize:
+                    getField(
+                        content,
+                        "Team Size"
+                    ),
+                domain:
+                    getField(
+                        content,
+                        "Domain"
+                    ),
                 technologies:
-                    getField("Technologies")
+                    getField(
+                        content,
+                        "Technologies"
+                    )
                         .split(",")
                         .map(
                             (technology) =>
                                 technology.trim()
                         )
                         .filter(Boolean),
+                responsibilities:
+                    getResponsibilities(
+                        company
+                    ),
             };
         }
     );
 }
 
+function normalizeLocation(value) {
+    return String(value || "")
+        .toLowerCase()
+        .replace(
+            /\\([^)]*\\)/g,
+            " "
+        )
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function getWorkHistoryByLocation(
+    location
+) {
+    const target =
+        normalizeLocation(location);
+
+    if (!target) {
+        return [];
+    }
+
+    return getWorkHistory().filter(
+        (entry) =>
+            normalizeLocation(
+                entry.location
+            ).includes(target)
+    );
+}
+
 module.exports = {
     getWorkHistory,
+    getWorkHistoryByLocation,
+    normalizeLocation,
 };
