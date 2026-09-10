@@ -15,6 +15,10 @@ const {
 } = require("../services/ai/followUpService");
 
 const {
+  processQuery,
+} = require("../services/query/queryService");
+
+const {
   setupSSE,
   sendSSE,
 } = require("../utils/sse");
@@ -36,11 +40,6 @@ async function chatController(
       history = [],
     } = req.body;
 
-    const context =
-      retrieveContext(
-        message
-      );
-
     const streamProvider =
       providers[provider];
 
@@ -51,12 +50,61 @@ async function chatController(
       });
     }
 
+    /*
+     * Determine whether this query can be
+     * answered from structured resume data
+     * without using an LLM.
+     */
+    const queryResult =
+      processQuery(message);
+
     setupSSE(res);
 
     sendSSE(res, {
       type: "start",
       provider,
     });
+
+    /*
+     * Deterministic path:
+     *
+     * No retrieval call.
+     * No LLM API call.
+     * No follow-up LLM call.
+     *
+     * The frontend already handles streamed
+     * deltas, so sending the answer as one
+     * delta preserves the existing typing
+     * experience through the frontend's
+     * streaming queue.
+     */
+    if (
+      queryResult.route ===
+      "deterministic"
+    ) {
+      sendSSE(res, {
+        type: "delta",
+        text: queryResult.answer,
+      });
+
+      sendSSE(res, {
+        type: "done",
+      });
+
+      return res.end();
+    }
+
+    /*
+     * Existing LLM path.
+     *
+     * Complex questions continue through
+     * the existing retrieval + provider
+     * + follow-up flow.
+     */
+    const context =
+      retrieveContext(
+        message
+      );
 
     /*
      * Collect the complete answer while
