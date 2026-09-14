@@ -15,10 +15,6 @@ const {
 } = require("../services/ai/followUpService");
 
 const {
-  processQuery,
-} = require("../services/query/queryService");
-
-const {
   setupSSE,
   sendSSE,
 } = require("../utils/sse");
@@ -51,13 +47,15 @@ async function chatController(
     }
 
     /*
-     * Determine whether this query can be
-     * answered from structured resume data
-     * without using an LLM.
+     * AI-FIRST MODE:
+     *
+     * Every request goes through the selected LLM provider.
+     * The existing deterministic Smart Resume Engine remains
+     * in the codebase but is intentionally bypassed here for now.
+     *
+     * Retrieval still runs before the LLM call so only resume data
+     * relevant to the user's question is sent to the provider.
      */
-    const queryResult =
-      processQuery(message);
-
     setupSSE(res);
 
     sendSSE(res, {
@@ -66,40 +64,10 @@ async function chatController(
     });
 
     /*
-     * Deterministic path:
+     * LLM path.
      *
-     * No retrieval call.
-     * No LLM API call.
-     * No follow-up LLM call.
-     *
-     * The frontend already handles streamed
-     * deltas, so sending the answer as one
-     * delta preserves the existing typing
-     * experience through the frontend's
-     * streaming queue.
-     */
-    if (
-      queryResult.route ===
-      "deterministic"
-    ) {
-      sendSSE(res, {
-        type: "delta",
-        text: queryResult.answer,
-      });
-
-      sendSSE(res, {
-        type: "done",
-      });
-
-      return res.end();
-    }
-
-    /*
-     * Existing LLM path.
-     *
-     * Complex questions continue through
-     * the existing retrieval + provider
-     * + follow-up flow.
+     * All questions use the existing retrieval + provider
+     * + follow-up flow in AI-first mode.
      */
     const context =
       retrieveContext(
