@@ -1,3 +1,7 @@
+/*
+ * V1.3 FINAL
+ * Production-ready Smart Resume Engine.
+ */
 const { getCanonicalTechnology } = require("../resume/technologyAliases");
 const { findCompanyInQuestion } = require("../resume/companyExperience");
 const { getWorkHistory } = require("../resume/workHistory");
