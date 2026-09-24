@@ -3,6 +3,10 @@ const path = require("path");
 
 const sectionRules = require("./sectionRules");
 
+const {
+    buildCalculatedFacts,
+} = require("../resume/factualContext");
+
 const RESUME_PATH = path.join(
     __dirname,
     "../../data/resume.md"
@@ -341,7 +345,12 @@ function retrieveContext(query) {
     if (
         scoredSections.length === 0
     ) {
-        return resume;
+        const calculatedFacts =
+            buildCalculatedFacts(query);
+
+        return calculatedFacts
+            ? `CALCULATED FACTS (authoritative for durations and counts):\n${calculatedFacts}`
+            : resume;
     }
 
     const topSections =
@@ -446,9 +455,15 @@ function retrieveContext(query) {
         }
     }
 
-    return contexts.join(
-        "\n\n"
-    );
+    const context =
+        contexts.join("\n\n");
+
+    const calculatedFacts =
+        buildCalculatedFacts(query);
+
+    return calculatedFacts
+        ? `${context}\n\nCALCULATED FACTS (authoritative for durations and counts):\n${calculatedFacts}`
+        : context;
 }
 
 module.exports = retrieveContext;

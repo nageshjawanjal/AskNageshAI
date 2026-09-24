@@ -4,6 +4,7 @@ const {
 } = require("./experienceDateParser");
 const {
     calculateMonthsBetween,
+    formatDuration,
 } = require("./experienceCalculator");
 const {
     getCanonicalTechnology,
@@ -216,11 +217,7 @@ function getTechnologyExperience(
         totalYears:
             totalMonths / 12,
         display:
-            totalMonths >= 12
-                ? `${Math.floor(
-                      totalMonths / 12
-                  )}+ years`
-                : `${totalMonths} months`,
+            formatDuration(totalMonths),
         roles,
     };
 }
@@ -276,11 +273,7 @@ function getCompanyTechnologyExperience(
         totalYears:
             totalMonths / 12,
         display:
-            totalMonths >= 12
-                ? `${Math.floor(
-                      totalMonths / 12
-                  )}+ years`
-                : `${totalMonths} months`,
+            formatDuration(totalMonths),
         roles,
     };
 }

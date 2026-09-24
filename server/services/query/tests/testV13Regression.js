@@ -113,7 +113,7 @@ console.log(
 expectDet(
     "How many years of experience does Nagesh have?",
     "experience",
-    "7+ years"
+    "7 years 10 months"
 );
 
 expectDet(
@@ -125,7 +125,7 @@ expectDet(
 expectDet(
     "How much React experience does Nagesh have?",
     "technology_experience",
-    "7.2 years"
+    "7 years 2 months"
 );
 
 expectDet(
@@ -154,13 +154,13 @@ console.log(
 expectDet(
     "How long did Nagesh work at Sutherland?",
     "company_experience",
-    "2.5 years"
+    "2 years 6 months"
 );
 
 expectDet(
     "How long was Nagesh's role at Sutherland?",
     "company_experience",
-    "2.5 years"
+    "2 years 6 months"
 );
 
 expectDet(
@@ -202,7 +202,7 @@ expectDet(
 expectDet(
     "How many years of React experience does Nagesh have at Sutherland?",
     "company_experience",
-    "2.5 years"
+    "2 years 6 months"
 );
 
 expectDet(

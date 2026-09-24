@@ -20,6 +20,38 @@ function calculateMonthsBetween(startDate, endDate) {
     );
 }
 
+function formatDuration(totalMonths) {
+    const months = Math.max(
+        0,
+        Number(totalMonths) || 0
+    );
+
+    const years = Math.floor(months / 12);
+    const remainingMonths = months % 12;
+
+    const parts = [];
+
+    if (years > 0) {
+        parts.push(
+            `${years} ${years === 1 ? "year" : "years"}`
+        );
+    }
+
+    if (remainingMonths > 0) {
+        parts.push(
+            `${remainingMonths} ${
+                remainingMonths === 1
+                    ? "month"
+                    : "months"
+            }`
+        );
+    }
+
+    return parts.length > 0
+        ? parts.join(" ")
+        : "0 months";
+}
+
 function calculateExperience(experienceEntries) {
     if (!Array.isArray(experienceEntries)) {
         throw new Error(
@@ -56,13 +88,12 @@ function calculateExperience(experienceEntries) {
         totalMonths,
         totalYears,
         display:
-            totalYears >= 1
-                ? `${Math.floor(totalYears)}+ years`
-                : `${totalMonths} months`,
+            formatDuration(totalMonths),
     };
 }
 
 module.exports = {
     calculateMonthsBetween,
     calculateExperience,
+    formatDuration,
 };

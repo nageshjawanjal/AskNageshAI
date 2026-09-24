@@ -43,9 +43,12 @@ function buildConversationHistory(
   }
   USER QUESTION:
   ${message}
-  
+
   Instructions:
   - Answer using only the provided context.
+  - CALCULATED FACTS are application-generated calculations from the resume's dated data. Treat them as authoritative for duration, count, total, and comparison questions.
+  - When a CALCULATED FACT gives a duration, use that duration directly instead of saying that the exact duration is not specified.
+  - Treat an employment period ending in "Present" as continuing through the current date used by the application.
   - Use recent conversation history to understand references such as "he", "his", "his current project", "that company", "there", or "the previous one".
   - Conversation history helps understand the user's intent, but it is not a source of new facts.
   - You may count, compare, summarize, and perform simple calculations using the provided context.
