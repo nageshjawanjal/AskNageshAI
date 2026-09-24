@@ -1,10 +1,19 @@
 import React from 'react';
 import { isLightColor } from '../../utils/resumeTheme';
 
+function cleanResumeText(value = '') {
+  return String(value)
+    .replace(/^\*\*(.*?)\*\*$/, '$1')
+    .replace(/^\*\*(.*?):\*\*\s*/, '$1: ')
+    .replace(/^\*\*(.*?)\*\*\s*/, '$1 ')
+    .trim();
+}
+
 function splitLines(value = '') {
   return String(value)
     .split(/\r?\n/)
     .map(line => line.replace(/^[-*]\s+/, '').trim())
+    .map(cleanResumeText)
     .filter(Boolean);
 }
 
@@ -16,19 +25,13 @@ function extractProjectMetadata(content = '') {
     const match = line.match(/^\*\*(.+?):\*\*\s*(.+)$/);
 
     if (match) {
-      const key = match[1].trim().toLowerCase();
-      const value = match[2].trim();
-
-      metadata[key] = value;
+      metadata[match[1].trim().toLowerCase()] = match[2].trim();
     } else {
       remainingLines.push(line);
     }
   });
 
-  return {
-    metadata,
-    remainingLines,
-  };
+  return { metadata, remainingLines };
 }
 
 function getProjectTechnologies(metadata) {
@@ -52,8 +55,6 @@ function ResumeDocument({ data, theme, preview = false }) {
   if (!data) return null;
 
   const primaryText = isLightColor(theme.primary) ? '#111827' : '#FFFFFF';
-  const secondaryText = '#1F2937';
-  const mutedText = '#64748B';
   const compact = preview;
 
   return (
@@ -63,31 +64,34 @@ function ResumeDocument({ data, theme, preview = false }) {
         '--resume-primary': theme.primary,
         '--resume-secondary': theme.secondary,
         '--resume-primary-text': primaryText,
-        '--resume-secondary-text': secondaryText,
-        '--resume-muted': mutedText,
+        '--resume-secondary-text': '#1F2937',
+        '--resume-muted': '#64748B',
       }}
     >
       <aside className="resume-sidebar">
         <div className="resume-sidebar-inner">
-          <h1 className="resume-name resume-name--sidebar">
-            {data.name}
-          </h1>
-
-          <p className="resume-role">
-            Senior Software Engineer
-          </p>
+          <h1 className="resume-name resume-name--sidebar">{data.name}</h1>
+          <p className="resume-role">Senior Software Engineer</p>
 
           <ResumeSection title="CONTACT">
             <div className="resume-contact">
               <span>{data.contact.location}</span>
               <span>{data.contact.email}</span>
               <span>{data.contact.phone}</span>
-
-              {!compact && (
-                <>
-                  <span>{data.contact.linkedin}</span>
-                  <span>{data.contact.github}</span>
-                </>
+              {!compact && <span>{data.contact.linkedin}</span>}
+              {!compact && <span>{data.contact.github}</span>}
+              {!compact && import.meta.env.VITE_PORTFOLIO_URL && (
+                <a
+                  href={import.meta.env.VITE_PORTFOLIO_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="resume-portfolio-link"
+                >
+                  {import.meta.env.VITE_PORTFOLIO_URL.replace(
+                    /^https?:\/\//,
+                    ''
+                  ).replace(/\/$/, '')}
+                </a>
               )}
             </div>
           </ResumeSection>
@@ -95,12 +99,8 @@ function ResumeDocument({ data, theme, preview = false }) {
           <ResumeSection title="TECHNICAL SKILLS">
             <div className="resume-skill-groups">
               {data.skills?.subsections?.map(group => (
-                <div
-                  key={group.heading}
-                  className="resume-skill-group"
-                >
+                <div key={group.heading} className="resume-skill-group">
                   <strong>{group.heading}</strong>
-
                   <ul>
                     {splitLines(group.content).map(skill => (
                       <li key={skill}>{skill}</li>
@@ -123,73 +123,54 @@ function ResumeDocument({ data, theme, preview = false }) {
 
       <main className="resume-main">
         <header className="resume-header">
-          <h1 className="resume-name">
-            {data.name}
-          </h1>
-
+          <h1 className="resume-name">{data.name}</h1>
           <p className="resume-title">
             Senior Software Engineer | React / AI Application Developer
           </p>
-
           <p className="resume-experience">
             {data.experience?.display} professional experience
           </p>
         </header>
 
         <ResumeSection title="PROFESSIONAL PROFILE" main>
-          <p className="resume-profile">
-            {data.profile}
-          </p>
+          <p className="resume-profile">{data.profile}</p>
         </ResumeSection>
 
-        <ResumeSection title="EXPERIENCE" main>
-          <div className="resume-timeline">
+        <ResumeSection title="WORK EXPERIENCE" main>
+          <div className="resume-entry-list">
             {data.workHistory?.map(job => (
-              <section
+              <ResumeTimelineEntry
                 key={`${job.company}-${job.period}`}
-                className="resume-job"
+                title={job.role}
+                organization={job.company}
+                period={job.period}
+                location={job.location}
+                preview={compact}
               >
-                <div className="resume-job-marker" />
-
-                <div className="resume-job-header">
-                  <div>
-                    <h3>{job.role}</h3>
-                    <h4>{job.company}</h4>
-                  </div>
-
-                  <div className="resume-job-meta">
-                    <span>{job.period}</span>
-                    <span>{job.location}</span>
-                  </div>
-                </div>
-
                 {job.project && (
-                  <p className="resume-project">
+                  <p className="resume-entry-detail">
                     <strong>Project:</strong> {job.project}
                   </p>
                 )}
 
                 {job.roleOnProject && (
-                  <p className="resume-project">
+                  <p className="resume-entry-detail">
                     <strong>Role:</strong> {job.roleOnProject}
                   </p>
                 )}
 
                 {job.technologies?.length > 0 && (
-                  <p className="resume-project">
+                  <p className="resume-entry-detail">
                     <strong>Technologies:</strong>{' '}
                     {job.technologies.join(', ')}
                   </p>
                 )}
 
-                <ul className="resume-bullet-list">
-                  {job.responsibilities
-                    ?.slice(0, compact ? 3 : undefined)
-                    .map(item => (
-                      <li key={item}>{item}</li>
-                    ))}
-                </ul>
-              </section>
+                <ResumeBullets
+                  items={job.responsibilities}
+                  limit={compact ? 3 : undefined}
+                />
+              </ResumeTimelineEntry>
             ))}
           </div>
         </ResumeSection>
@@ -197,118 +178,152 @@ function ResumeDocument({ data, theme, preview = false }) {
         {!compact && (
           <>
             <ResumeSection title="AI APPLICATION DEVELOPMENT" main>
-              {data.projects?.projects?.map(project => {
-                const {
-                  metadata,
-                  remainingLines,
-                } = extractProjectMetadata(project.content);
+              <div className="resume-entry-list">
+                {data.projects?.projects?.map(project => {
+                  const {
+                    metadata,
+                    remainingLines,
+                  } = extractProjectMetadata(project.content);
 
-                const technologies =
-                  getProjectTechnologies(metadata);
+                  const technologies =
+                    getProjectTechnologies(metadata);
 
-                return (
-                  <section
-                    className="resume-project-section resume-featured-project"
-                    key={project.name}
-                  >
-                    <div className="resume-featured-project-header">
-                      <div>
-                        <h3>{project.name}</h3>
-
-                        {metadata['project type'] && (
-                          <p className="resume-project-subtitle">
-                            {metadata['project type']}
-                          </p>
-                        )}
-                      </div>
-
-                      {metadata.status && (
-                        <span className="resume-project-status">
-                          {metadata.status}
-                        </span>
+                  return (
+                    <ResumeTimelineEntry
+                      key={project.name}
+                      title={project.name}
+                      organization={
+                        metadata['project type'] ||
+                        'AI-powered professional portfolio assistant'
+                      }
+                      period={metadata.status || ''}
+                      location={
+                        metadata.deployment
+                          ? `Deployment: ${metadata.deployment}`
+                          : ''
+                      }
+                    >
+                      {technologies.length > 0 && (
+                        <p className="resume-entry-detail">
+                          <strong>Technologies:</strong>{' '}
+                          {technologies.join(', ')}
+                        </p>
                       )}
-                    </div>
 
-                    {technologies.length > 0 && (
-                      <div className="resume-project-tags">
-                        {technologies.map(technology => (
-                          <span
-                            className="resume-project-tag"
-                            key={technology}
-                          >
-                            {technology}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                      {remainingLines.length > 0 && (
+                        <div className="resume-entry-description">
+                          {remainingLines.map(line => (
+                            <p key={line}>{line}</p>
+                          ))}
+                        </div>
+                      )}
 
-                    {metadata.deployment && (
-                      <p className="resume-project-deployment">
-                        <strong>Deployment:</strong>{' '}
-                        {metadata.deployment}
-                      </p>
-                    )}
-
-                    {project.subsections?.map(subsection => (
-                      <div
-                        className="resume-project-detail"
-                        key={subsection.heading}
-                      >
-                        <h4>{subsection.heading}</h4>
-
-                        {splitLines(subsection.content).map(
-                          (line, index) => {
-                            const isBullet =
-                              /^[-*]\s+/.test(line);
-
-                            if (isBullet) {
-                              return (
-                                <ul
-                                  className="resume-bullet-list"
-                                  key={`${line}-${index}`}
-                                >
-                                  <li>{line}</li>
-                                </ul>
-                              );
-                            }
-
-                            return (
-                              <p key={`${line}-${index}`}>
-                                {line}
-                              </p>
-                            );
-                          }
-                        )}
-                      </div>
-                    ))}
-
-                    {remainingLines.length > 0 && (
-                      <div className="resume-project-detail">
-                        {remainingLines.map(line => (
-                          <p key={line}>{line}</p>
-                        ))}
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
+                      {project.subsections?.map(subsection => (
+                        <div
+                          className="resume-entry-subsection"
+                          key={subsection.heading}
+                        >
+                          <h4>{subsection.heading}</h4>
+                          <ResumeBullets
+                            items={splitLines(subsection.content)}
+                          />
+                        </div>
+                      ))}
+                    </ResumeTimelineEntry>
+                  );
+                })}
+              </div>
             </ResumeSection>
 
             <ResumeSection title="EDUCATION" main>
-              {data.education?.subsections?.map(item => (
-                <div
-                  className="resume-education-item"
-                  key={item.heading}
-                >
-                  <h3>{item.heading}</h3>
-                  <p>{item.content}</p>
-                </div>
-              ))}
+              <div className="resume-entry-list">
+                {data.education?.subsections?.map(item => {
+                  const lines = splitLines(item.content);
+
+                  const institution =
+                    lines
+                      .find(line => /institution:/i.test(line))
+                      ?.replace(/^.*?institution:\s*/i, '')
+                      .replace(/^\*+|\*+$/g, '')
+                      .trim() || '';
+
+                  const location =
+                    lines
+                      .find(line => /location:/i.test(line))
+                      ?.replace(/^.*?location:\s*/i, '')
+                      .replace(/^\*+|\*+$/g, '')
+                      .trim() || '';
+
+                  const year =
+                    lines
+                      .find(line => /year:/i.test(line))
+                      ?.replace(/^.*?year:\s*/i, '')
+                      .replace(/^\*+|\*+$/g, '')
+                      .trim() || '';
+
+                  return (
+                    <ResumeTimelineEntry
+                      key={item.heading}
+                      title={item.heading}
+                      organization={institution}
+                      period={year}
+                      location={location}
+                    />
+                  );
+                })}
+              </div>
             </ResumeSection>
           </>
         )}
       </main>
     </article>
+  );
+}
+
+function ResumeTimelineEntry({
+  title,
+  organization,
+  period,
+  location,
+  children,
+}) {
+  return (
+    <section className="resume-entry">
+      <span className="resume-entry-marker" aria-hidden="true" />
+
+      <div className="resume-entry-content">
+        <div className="resume-entry-header">
+          <div className="resume-entry-heading">
+            <h3>{title}</h3>
+
+            {organization && <h4>{organization}</h4>}
+          </div>
+
+          <div className="resume-entry-meta">
+            {period && <span>{period}</span>}
+            {location && <span>{location}</span>}
+          </div>
+        </div>
+
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function ResumeBullets({ items = [], limit }) {
+  const visibleItems = limit
+    ? items?.slice(0, limit)
+    : items;
+
+  if (!visibleItems?.length) return null;
+
+  return (
+    <ul className="resume-bullet-list">
+      {visibleItems.map(item => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
   );
 }
 

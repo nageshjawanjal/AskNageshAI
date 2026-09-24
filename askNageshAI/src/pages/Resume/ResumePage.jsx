@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DEFAULT_RESUME_THEME } from '../../data/resume/resumeThemes';
 import { getResume } from '../../services/resumeService';
+import { downloadResumePdf } from '../../services/resumePdfService';
 import ResumeDocument from '../../components/Resume/ResumeDocument';
 import ResumeThemeModal from '../../components/Resume/ResumeThemeModal';
 import ResumeToolbar from '../../components/Resume/ResumeToolbar';
@@ -10,6 +11,7 @@ function ResumePage() {
   const [theme, setTheme] = useState(DEFAULT_RESUME_THEME);
   const [showTheme, setShowTheme] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -19,16 +21,52 @@ function ResumePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleDownload = () => {
-    window.print();
+  const handleDownload = async () => {
+    const resume = document.querySelector(
+      '#resume .resume-document'
+    );
+
+    if (!resume || downloading) {
+      return;
+    }
+
+    setDownloading(true);
+
+    try {
+      await downloadResumePdf(
+        resume,
+        'Nagesh-Jaunjal-Resume.pdf'
+      );
+    } catch (err) {
+      console.error('Resume PDF generation failed:', err);
+      setError(
+        err.message || 'Unable to generate the resume PDF.'
+      );
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
     <section id="resume" className="resume-page">
-      <ResumeToolbar onTheme={() => setShowTheme(true)} onDownload={handleDownload} loading={loading} />
+      <ResumeToolbar
+        onTheme={() => setShowTheme(true)}
+        onDownload={handleDownload}
+        loading={loading || downloading}
+      />
 
-      {loading && <div className="resume-state">Loading current resume data…</div>}
-      {!loading && error && <div className="resume-state resume-state--error">{error}</div>}
+      {loading && (
+        <div className="resume-state">
+          Loading current resume data…
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="resume-state resume-state--error">
+          {error}
+        </div>
+      )}
+
       {!loading && !error && data && (
         <div className="resume-preview-container">
           <ResumeDocument data={data} theme={theme} />

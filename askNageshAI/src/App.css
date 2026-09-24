@@ -2053,6 +2053,12 @@ footer,
   cursor: wait;
 }
 
+
+/* =========================================================
+   RESUME GENERATOR
+   Consistent timeline design
+========================================================= */
+
 .resume-preview-container {
   width: 100%;
   overflow-x: auto;
@@ -2141,7 +2147,7 @@ footer,
 }
 
 .resume-section h2 {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   padding-bottom: 6px;
   color: var(--resume-primary);
   border-bottom: 2px solid var(--resume-primary);
@@ -2154,9 +2160,7 @@ footer,
   border-bottom-color: rgba(255,255,255,.45);
 }
 
-.resume-profile,
-.resume-project-section p,
-.resume-education-item p {
+.resume-profile {
   margin: 0;
   color: #475569;
   font-size: 10px;
@@ -2187,6 +2191,19 @@ footer,
   font-size: 9px;
 }
 
+.resume-skill-group ul {
+  margin: 0;
+  padding-left: 13px;
+}
+
+.resume-skill-group li {
+  margin-bottom: 3px;
+  color: var(--resume-primary-text);
+  opacity: .88;
+  font-size: 8.5px;
+  line-height: 1.35;
+}
+
 .resume-bullet-list {
   margin: 7px 0 0;
   padding-left: 16px;
@@ -2208,66 +2225,72 @@ footer,
   opacity: .88;
 }
 
-.resume-skill-group ul {
-  margin: 0;
-  padding-left: 13px;
-}
+/* =========================================================
+   CONSISTENT TIMELINE
+   Used by Experience, AI Projects and Education
+========================================================= */
 
-.resume-skill-group li {
-  margin-bottom: 3px;
-  color: var(--resume-primary-text);
-  opacity: .88;
-  font-size: 8.5px;
-  line-height: 1.35;
-}
-
-.resume-timeline {
-  border-left: 2px solid color-mix(in srgb, var(--resume-primary) 28%, #ffffff);
-  padding-left: 18px;
-}
-
-.resume-job {
+.resume-entry-list {
   position: relative;
-  padding: 0 0 18px;
+  margin-left: 8px;
+  padding-left: 22px;
+  border-left: 2px solid rgba(100, 116, 139, 0.32);
 }
 
-.resume-job-marker {
+.resume-entry {
+  position: relative;
+  padding: 0 0 22px;
+  break-inside: avoid;
+}
+
+.resume-entry:last-child {
+  padding-bottom: 4px;
+}
+
+.resume-entry-marker {
   position: absolute;
-  left: -25px;
+  left: -29px;
   top: 3px;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: var(--resume-primary);
-  border: 2px solid var(--resume-secondary);
-  box-shadow: 0 0 0 1px var(--resume-primary);
+  background: var(--resume-secondary);
+  border: 3px solid var(--resume-primary);
+  box-sizing: border-box;
 }
 
-.resume-job-header {
+.resume-entry-content {
+  min-width: 0;
+}
+
+.resume-entry-header {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 15px;
+  gap: 18px;
 }
 
-.resume-job-header h3,
-.resume-job-header h4,
-.resume-project-section h3,
-.resume-education-item h3 {
+.resume-entry-heading {
+  min-width: 0;
+}
+
+.resume-entry-heading h3 {
   margin: 0;
-}
-
-.resume-job-header h3 {
   color: #1f2937;
   font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
 }
 
-.resume-job-header h4 {
-  margin-top: 3px;
+.resume-entry-heading h4 {
+  margin: 3px 0 0;
   color: var(--resume-primary);
   font-size: 10px;
+  line-height: 1.35;
+  font-weight: 700;
 }
 
-.resume-job-meta {
+.resume-entry-meta {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
@@ -2275,31 +2298,52 @@ footer,
   gap: 3px;
   color: var(--resume-muted);
   font-size: 8px;
+  line-height: 1.35;
   text-align: right;
 }
 
-.resume-project {
+.resume-entry-detail {
   margin: 7px 0 0;
   color: #475569;
   font-size: 9px;
   line-height: 1.45;
 }
 
-.resume-project strong {
+.resume-entry-detail strong {
   color: #1f2937;
 }
 
-.resume-project-section,
-.resume-education-item {
-  margin-bottom: 14px;
+.resume-entry-description {
+  margin-top: 7px;
 }
 
-.resume-project-section h3,
-.resume-education-item h3 {
-  margin-bottom: 4px;
-  color: #1f2937;
-  font-size: 10px;
+.resume-entry-description p {
+  margin: 0 0 6px;
+  color: #475569;
+  font-size: 9px;
+  line-height: 1.45;
 }
+
+.resume-entry-subsection {
+  margin-top: 9px;
+}
+
+.resume-entry-subsection h4 {
+  margin: 0 0 4px;
+  color: var(--resume-primary);
+  font-size: 8.5px;
+  line-height: 1.3;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.resume-entry-subsection .resume-bullet-list {
+  margin-top: 4px;
+}
+
+/* =========================================================
+   State
+========================================================= */
 
 .resume-state {
   padding: 30px;
@@ -2314,7 +2358,10 @@ footer,
   color: #b91c1c;
 }
 
-/* Theme modal */
+/* =========================================================
+   Theme Modal
+========================================================= */
+
 .theme-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -2328,8 +2375,11 @@ footer,
 
 .theme-modal {
   width: min(940px, 100%);
-  max-height: min(860px, 92vh);
-  overflow: auto;
+  height: min(860px, 92vh);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 18px;
@@ -2373,10 +2423,15 @@ footer,
 }
 
 .theme-modal-grid {
+  min-height: 0;
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr);
   gap: 24px;
   padding: 22px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 .theme-controls {
@@ -2429,7 +2484,9 @@ footer,
 }
 
 .theme-swatch.is-selected {
-  box-shadow: 0 0 0 2px #111827, 0 3px 8px rgba(15,23,42,.12);
+  box-shadow:
+    0 0 0 2px #111827,
+    0 3px 8px rgba(15,23,42,.12);
 }
 
 .theme-custom-picker {
@@ -2450,11 +2507,6 @@ footer,
   border-radius: 7px;
   background: #ffffff;
   cursor: pointer;
-}
-
-.theme-custom-picker input[type='text'],
-.theme-custom-picker input:not([type]) {
-  min-width: 0;
 }
 
 .theme-custom-picker input:last-child {
@@ -2520,29 +2572,40 @@ footer,
   padding: 0 20px;
 }
 
-.resume-document--preview .resume-job {
+.resume-document--preview .resume-entry {
   padding-bottom: 8px;
 }
 
-.resume-document--preview .resume-job-header {
+.resume-document--preview .resume-entry-header {
   display: block;
 }
 
-.resume-document--preview .resume-job-meta {
+.resume-document--preview .resume-entry-meta {
   align-items: flex-start;
   text-align: left;
   margin-top: 2px;
 }
 
-.resume-document--preview .resume-job-marker {
-  width: 6px;
-  height: 6px;
-  left: -18px;
+.resume-document--preview .resume-entry-marker {
+  width: 7px;
+  height: 7px;
+  left: -20px;
+  top: 2px;
+  border-width: 2px;
 }
 
 .theme-modal-footer {
+  flex: 0 0 auto;
   border-top: 1px solid #e6eaf0;
+  background: #ffffff;
+  box-shadow: 0 -6px 18px rgba(15, 23, 42, .04);
+  position: relative;
+  z-index: 2;
 }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
 
 @media (max-width: 800px) {
   .resume-toolbar {
@@ -2565,31 +2628,114 @@ footer,
   .theme-preview-panel {
     order: -1;
   }
+
+  /*
+   * Keep the resume as an A4 two-column document.
+   * On smaller screens it scales down instead of being
+   * squeezed into a narrow layout or horizontally cropped.
+   */
+  .resume-preview-container {
+    overflow: hidden;
+    padding: 14px;
+  }
+
+  .resume-document {
+    transform-origin: top left;
+  }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 600px) {
   .resume-page {
-    margin-top: 32px;
+    margin-top: 24px;
   }
 
   .resume-preview-container {
-    padding: 10px;
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  /*
+   * The resume remains visually identical to the desktop
+   * version, but is scaled to fit smaller screens.
+   */
+  .resume-document {
+    transform: scale(0.68);
+    margin: 0;
+    margin-bottom: -360px;
   }
 
   .theme-modal-backdrop {
     padding: 8px;
   }
 
+  .theme-modal {
+    height: min(92vh, 760px);
+    max-height: 92vh;
+    border-radius: 14px;
+  }
+
   .theme-modal-grid {
     padding: 14px;
+    gap: 14px;
+  }
+
+  .theme-modal-header,
+  .theme-modal-footer {
+    padding: 14px;
+  }
+
+  .theme-palette {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .theme-custom-picker {
+    grid-template-columns: 1fr 40px 80px;
   }
 }
 
+@media (max-width: 430px) {
+  .resume-document {
+    transform: scale(0.52);
+    margin-bottom: -540px;
+  }
+
+  .resume-preview-container {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .resume-document {
+    transform: scale(0.44);
+    margin-bottom: -630px;
+  }
+}
+
+/* =========================================================
+   Print / A4 Resume
+========================================================= */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
 @media print {
+  html,
   body {
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
   }
 
+  body {
+    overflow: visible !important;
+  }
+
+  /*
+   * Hide the application UI while keeping the resume printable.
+   */
   body * {
     visibility: hidden !important;
   }
@@ -2599,11 +2745,19 @@ footer,
     visibility: visible !important;
   }
 
+  /*
+   * Keep resume positioned at the top-left of the A4 page,
+   * but DO NOT force a fixed height.
+   *
+   * The browser must be allowed to paginate naturally.
+   */
   #resume {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    padding: 0;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .resume-toolbar,
@@ -2611,152 +2765,201 @@ footer,
     display: none !important;
   }
 
+  /*
+   * The preview wrapper becomes the actual A4 print surface.
+   * No fixed height and no overflow clipping.
+   */
   .resume-preview-container {
+    width: 210mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
     border: 0 !important;
+    border-radius: 0 !important;
     background: #ffffff !important;
   }
 
+  /*
+   * Exact A4 width.
+   * Height is intentionally AUTO so the browser can continue
+   * the document onto page 2 when required.
+   */
   .resume-document {
-    width: 794px;
-    margin: 0;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
     box-shadow: none !important;
+    box-sizing: border-box !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /*
+   * Preserve the two-column layout across pages.
+   */
+  .resume-sidebar,
+  .resume-main {
+    break-inside: auto;
+  }
+
+  /*
+   * Keep individual resume entries together wherever possible.
+   */
+  .resume-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .resume-section {
+    break-inside: auto;
+  }
+
+  .resume-entry-heading,
+  .resume-entry-meta,
+  .resume-entry-detail {
+    break-inside: avoid;
   }
 }
 
 /* =========================================================
-   Featured Resume Project
-========================================================= */
+   Resume Toolbar - refined header
+   ========================================================= */
 
-.resume-featured-project {
-  margin-bottom: 20px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #e5e7eb;
+.resume-toolbar-heading {
+  min-width: 0;
 }
 
-.resume-featured-project:last-child {
-  border-bottom: 0;
-}
-
-.resume-featured-project-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.resume-featured-project-header h3 {
-  margin: 0;
-  color: #1f2937;
-  font-size: 13px;
-  line-height: 1.25;
-  font-weight: 700;
-}
-
-.resume-project-subtitle {
-  margin: 4px 0 0;
-  color: var(--resume-muted);
-  font-size: 9px;
-  line-height: 1.45;
-}
-
-.resume-project-status {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: color-mix(
-    in srgb,
-    var(--resume-primary) 10%,
-    #ffffff
-  );
-  color: var(--resume-primary);
-  border: 1px solid color-mix(
-    in srgb,
-    var(--resume-primary) 22%,
-    #ffffff
-  );
-  font-size: 7.5px;
-  line-height: 1;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.resume-project-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 9px;
-}
-
-.resume-project-tag {
+.resume-toolbar-eyebrow {
   display: inline-flex;
   align-items: center;
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: color-mix(
-    in srgb,
-    var(--resume-primary) 7%,
-    #ffffff
-  );
-  color: var(--resume-primary);
-  border: 1px solid color-mix(
-    in srgb,
-    var(--resume-primary) 16%,
-    #ffffff
-  );
-  font-size: 7.5px;
-  line-height: 1.2;
-  font-weight: 600;
-}
-
-.resume-project-deployment {
-  margin: 8px 0 0;
+  gap: 7px;
   color: #64748b;
-  font-size: 8.5px;
-  line-height: 1.4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1;
 }
 
-.resume-project-deployment strong {
-  color: #334155;
+.resume-toolbar-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  color: #29476f;
 }
 
-.resume-project-detail {
-  margin-top: 12px;
+.resume-toolbar-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
-.resume-project-detail h4 {
-  margin: 0 0 5px;
-  color: var(--resume-primary);
-  font-size: 8.5px;
-  line-height: 1.3;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+.resume-toolbar-heading h2 {
+  margin: 13px 0 5px;
 }
 
-.resume-project-detail p {
-  margin: 0 0 6px;
-  color: #475569;
-  font-size: 9px;
+.resume-toolbar-subtitle {
+  margin: 0;
+  max-width: 520px;
+  color: #64748b;
+  font-size: 12px;
   line-height: 1.5;
 }
 
-.resume-project-detail .resume-bullet-list {
-  margin-top: 4px;
-}
-
-.resume-project-detail .resume-bullet-list li {
-  margin-bottom: 4px;
-}
-
-@media print {
-  .resume-featured-project {
-    break-inside: avoid;
-  }
-
-  .resume-project-detail {
-    break-inside: avoid;
+@media (max-width: 600px) {
+  .resume-toolbar-subtitle {
+    max-width: 100%;
   }
 }
+
+/* =========================================================
+   Mobile Print Override
+   Keep PDF layout identical to desktop A4
+========================================================= */
+
+@media print and (max-width: 600px) {
+  html,
+  body {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #resume {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .resume-preview-container {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .resume-document {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: none !important;
+    min-height: 297mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+
+  /*
+   * Explicitly restore the two-column desktop structure.
+   */
+  .resume-document {
+    display: grid !important;
+    grid-template-columns: 31% 69% !important;
+  }
+
+  .resume-sidebar {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .resume-main {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .resume-entry-header {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+  }
+
+  .resume-entry-meta {
+    align-items: flex-end !important;
+    text-align: right !important;
+    margin-top: 0 !important;
+  }
+
+  .resume-document--preview {
+    width: 397px !important;
+    min-width: 397px !important;
+  }
+}
+
+
+.resume-portfolio-link {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.resume-portfolio-link:hover {
+  text-decoration: underline;
+}
+
