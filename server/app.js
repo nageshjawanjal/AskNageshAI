@@ -4,6 +4,7 @@ const helmet = require("helmet");
 
 const env = require("./config/env");
 const chatRoutes = require("./routes/chatRoutes");
+const resumeRoutes = require("./routes/resumeRoutes");
 
 const app = express();
 
@@ -44,5 +45,6 @@ app.get("/", (req, res) => {
 // ===============================
 
 app.use("/api", chatRoutes);
+app.use("/api", resumeRoutes);
 
 module.exports = app;

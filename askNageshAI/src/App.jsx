@@ -2,6 +2,7 @@ import Navbar from "./components/Navbar/Navbar";
 import Hero from "./components/Hero/Hero";
 import ChatContainer from "./components/Chat/ChatContainer";
 import Footer from "./components/Footer/Footer";
+import ResumePage from "./pages/Resume/ResumePage";
 
 import useChat from "./hooks/useChat";
 import useThinkingMessage from "./hooks/useThinkingMessage";
@@ -74,6 +75,8 @@ function App() {
             getProviderName
           }
         />
+
+        <ResumePage />
       </main>
 
       <Footer />
