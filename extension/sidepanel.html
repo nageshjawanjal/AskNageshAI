@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Ask Nagesh Job Assistant</title>
+
+  <style>
+    :root {
+      --text: #172033;
+      --muted: #64748b;
+      --border: rgba(255, 255, 255, 0.65);
+      --glass: rgba(255, 255, 255, 0.62);
+      --glass-strong: rgba(255, 255, 255, 0.78);
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #16a34a;
+      --shadow: 0 18px 45px rgba(37, 52, 88, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Display",
+        "SF Pro Text",
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+      color: var(--text);
+
+      background:
+        radial-gradient(
+          circle at 10% 0%,
+          rgba(96, 165, 250, 0.55),
+          transparent 34%
+        ),
+        radial-gradient(
+          circle at 100% 15%,
+          rgba(192, 132, 252, 0.45),
+          transparent 35%
+        ),
+        radial-gradient(
+          circle at 50% 100%,
+          rgba(45, 212, 191, 0.28),
+          transparent 40%
+        ),
+        linear-gradient(
+          145deg,
+          #eef5ff 0%,
+          #f8f5ff 48%,
+          #effcf9 100%
+        );
+
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      position: relative;
+      min-height: calc(100vh - 32px);
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(35px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb-one {
+      width: 130px;
+      height: 130px;
+      top: -45px;
+      right: -40px;
+      background: rgba(59, 130, 246, 0.22);
+    }
+
+    .orb-two {
+      width: 150px;
+      height: 150px;
+      bottom: -55px;
+      left: -60px;
+      background: rgba(168, 85, 247, 0.18);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #2563eb,
+          #7c3aed
+        );
+
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+
+      box-shadow:
+        0 8px 22px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-subtitle {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .ready {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+
+      padding: 6px 9px;
+      border-radius: 999px;
+
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+
+      color: #166534;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .ready-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+    }
+
+    .profile-card {
+      padding: 15px;
+      border-radius: 20px;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(37, 99, 235, 0.95),
+          rgba(124, 58, 237, 0.92)
+        );
+
+      color: white;
+      font-weight: 750;
+      font-size: 15px;
+
+      box-shadow:
+        0 8px 20px rgba(79, 70, 229, 0.25);
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .profile-role {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .edit-profile {
+      border: 0;
+      background: transparent;
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    .profile-progress {
+      margin-top: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 10px;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+
+      background:
+        linear-gradient(
+          90deg,
+          #2563eb,
+          #7c3aed
+        );
+
+      transition: width 0.25s ease;
+    }
+
+    .application-card {
+      margin-top: 13px;
+      padding: 15px;
+      border-radius: 20px;
+    }
+
+    .application-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .application-title {
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .application-badge {
+      padding: 5px 8px;
+      border-radius: 999px;
+
+      background: rgba(34, 197, 94, 0.1);
+      color: #15803d;
+
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .application-meta {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .autofill {
+      width: 100%;
+      margin-top: 13px;
+      padding: 13px 15px;
+
+      border: 0;
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #2563eb,
+          #4f46e5 52%,
+          #7c3aed
+        );
+
+      color: white;
+      font-size: 13px;
+      font-weight: 750;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 10px 25px rgba(79, 70, 229, 0.28);
+
+      transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .autofill:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 13px 30px rgba(79, 70, 229, 0.34);
+    }
+
+    .autofill:active {
+      transform: translateY(0);
+    }
+
+    .autofill:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+    }
+
+    .section-heading {
+      margin: 18px 3px 9px;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .fields-card {
+      padding: 7px;
+      border-radius: 18px;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      padding: 10px;
+      border-radius: 13px;
+
+      background: rgba(255, 255, 255, 0.38);
+
+      border: 1px solid rgba(
+        255,
+        255,
+        255,
+        0.45
+      );
+    }
+
+    .field + .field {
+      margin-top: 5px;
+    }
+
+    .field-icon {
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 9px;
+
+      background: rgba(
+        37,
+        99,
+        235,
+        0.09
+      );
+
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .field-content {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .field-name {
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-mapping {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-status {
+      font-size: 12px;
+    }
+
+    .field-status.matched {
+      color: var(--green);
+    }
+
+    .field-status.unmatched {
+      color: #94a3b8;
+    }
+
+    .empty {
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .profile-editor {
+      display: none;
+      margin-top: 13px;
+      padding: 15px;
+      border-radius: 20px;
+    }
+
+    .profile-editor.open {
+      display: block;
+    }
+
+    .editor-title {
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .editor-subtitle {
+      margin-top: 4px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .profile-group {
+      margin-top: 15px;
+    }
+
+    .profile-group:first-of-type {
+      margin-top: 0;
+    }
+
+    .profile-group-title {
+      margin-bottom: 7px;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      margin-bottom: 7px;
+      padding: 9px 10px;
+
+      border: 1px solid rgba(
+        148,
+        163,
+        184,
+        0.3
+      );
+
+      border-radius: 10px;
+
+      background: rgba(
+        255,
+        255,
+        255,
+        0.58
+      );
+
+      color: var(--text);
+      font-size: 11px;
+      outline: none;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      border-color: rgba(
+        37,
+        99,
+        235,
+        0.55
+      );
+
+      box-shadow:
+        0 0 0 3px rgba(
+          37,
+          99,
+          235,
+          0.08
+        );
+    }
+
+    .save-profile {
+      width: 100%;
+      margin-top: 7px;
+      padding: 10px;
+
+      border: 0;
+      border-radius: 10px;
+
+      background: rgba(
+        15,
+        23,
+        42,
+        0.9
+      );
+
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .profile-status {
+      min-height: 14px;
+      margin-top: 7px;
+      color: var(--green);
+      text-align: center;
+      font-size: 10px;
+    }
+
+    .sensitive-note {
+      margin-top: 5px;
+      padding: 9px;
+
+      border-radius: 9px;
+
+      background: rgba(
+        148,
+        163,
+        184,
+        0.08
+      );
+
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    .footer {
+      margin-top: 16px;
+      padding: 4px;
+      text-align: center;
+      color: rgba(71, 85, 105, 0.7);
+      font-size: 9px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="orb orb-one"></div>
+  <div class="orb orb-two"></div>
+
+  <div class="app">
+    <div class="content">
+
+      <header class="header">
+        <div class="brand">
+          <div class="brand-icon">A</div>
+
+          <div>
+            <div class="brand-title">
+              Ask Nagesh
+            </div>
+
+            <div class="brand-subtitle">
+              Job Application Assistant
+            </div>
+          </div>
+        </div>
+
+        <div class="ready">
+          <span class="ready-dot"></span>
+          Ready
+        </div>
+      </header>
+
+      <section class="profile-card glass">
+        <div class="profile-header">
+          <div class="profile-left">
+            <div
+              class="avatar"
+              id="profileAvatar"
+            >
+              N
+            </div>
+
+            <div>
+              <div
+                class="profile-name"
+                id="profileName"
+              >
+                Your Profile
+              </div>
+
+              <div
+                class="profile-role"
+                id="profileRole"
+              >
+                Applicant information
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="edit-profile"
+            id="editProfileButton"
+          >
+            Edit
+          </button>
+        </div>
+
+        <div class="profile-progress">
+          <div class="progress-row">
+            <span>
+              Profile completeness
+            </span>
+
+            <span id="profilePercent">
+              0%
+            </span>
+          </div>
+
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              id="profileProgress"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="application-card glass">
+        <div class="application-top">
+          <div class="application-title">
+            Current application
+          </div>
+
+          <div
+            class="application-badge"
+            id="applicationBadge"
+          >
+            Scanning
+          </div>
+        </div>
+
+        <div
+          class="application-meta"
+          id="applicationMeta"
+        >
+          Looking for application fields...
+        </div>
+
+        <button
+          class="autofill"
+          id="autofillButton"
+        >
+          ✨ Autofill My Information
+        </button>
+      </section>
+
+      <div class="section-heading">
+        Detected Fields
+      </div>
+
+      <section class="fields-card glass">
+        <div id="fieldsContainer">
+          <div class="empty">
+            Scanning current page...
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="profile-editor glass"
+        id="profileEditor"
+      >
+        <div class="editor-title">
+          Applicant Profile
+        </div>
+
+        <div class="editor-subtitle">
+          Stored locally in Chrome. These values are used
+          for autofill and are not automatically sent to AI.
+        </div>
+
+        <div class="profile-group">
+          <div class="profile-group-title">
+            Personal
+          </div>
+
+          <input
+            class="field-input"
+            id="profileFirstName"
+            placeholder="First Name"
+          />
+
+          <input
+            class="field-input"
+            id="profileLastName"
+            placeholder="Last Name"
+          />
+
+          <input
+            class="field-input"
+            id="profileEmail"
+            type="email"
+            placeholder="Email"
+          />
+
+          <input
+            class="field-input"
+            id="profilePhone"
+            placeholder="Phone"
+          />
+
+          <input
+            class="field-input"
+            id="profileCity"
+            placeholder="City"
+          />
+
+          <input
+            class="field-input"
+            id="profileCountry"
+            placeholder="Country"
+          />
+        </div>
+
+        <div class="profile-group">
+          <div class="profile-group-title">
+            Professional
+          </div>
+
+          <input
+            class="field-input"
+            id="profileLinkedin"
+            placeholder="LinkedIn URL"
+          />
+
+          <input
+            class="field-input"
+            id="profileGithub"
+            placeholder="GitHub URL"
+          />
+
+          <input
+            class="field-input"
+            id="profilePortfolio"
+            placeholder="Portfolio URL"
+          />
+
+          <input
+            class="field-input"
+            id="profileCurrentCompany"
+            placeholder="Current Company"
+          />
+
+          <input
+            class="field-input"
+            id="profileCurrentRole"
+            placeholder="Current Role"
+          />
+
+          <input
+            class="field-input"
+            id="profileYearsExperience"
+            placeholder="Years of Experience"
+          />
+
+          <input
+            class="field-input"
+            id="profileNoticePeriod"
+            placeholder="Notice Period"
+          />
+        </div>
+
+        <div class="profile-group">
+          <div class="profile-group-title">
+            Education
+          </div>
+
+          <input
+            class="field-input"
+            id="profileDegree"
+            placeholder="Degree"
+          />
+
+          <input
+            class="field-input"
+            id="profileUniversity"
+            placeholder="University / Institution"
+          />
+
+          <input
+            class="field-input"
+            id="profileGraduationYear"
+            placeholder="Graduation Year"
+          />
+        </div>
+
+        <div class="profile-group">
+          <div class="profile-group-title">
+            Application Preferences
+          </div>
+
+          <select
+            class="field-select"
+            id="profileVisaSponsorship"
+          >
+            <option value="">
+              Visa sponsorship — Not set
+            </option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+
+          <select
+            class="field-select"
+            id="profileWorkAuthorization"
+          >
+            <option value="">
+              Work authorization — Not set
+            </option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+
+          <select
+            class="field-select"
+            id="profileWillingToRelocate"
+          >
+            <option value="">
+              Willing to relocate — Not set
+            </option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+
+          <input
+            class="field-input"
+            id="profileSalaryExpectation"
+            placeholder="Salary Expectation"
+          />
+        </div>
+
+        <div class="profile-group">
+          <div class="profile-group-title">
+            Optional demographic information
+          </div>
+
+          <select
+            class="field-select"
+            id="profileGender"
+          >
+            <option value="">
+              Gender — Not set
+            </option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Non-binary">
+              Non-binary
+            </option>
+            <option value="Prefer not to say">
+              Prefer not to say
+            </option>
+          </select>
+
+          <input
+            class="field-input"
+            id="profileRaceEthnicity"
+            placeholder="Race / Ethnicity"
+          />
+
+          <select
+            class="field-select"
+            id="profileDisability"
+          >
+            <option value="">
+              Disability — Not set
+            </option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="Prefer not to say">
+              Prefer not to say
+            </option>
+          </select>
+
+          <select
+            class="field-select"
+            id="profileVeteranStatus"
+          >
+            <option value="">
+              Veteran status — Not set
+            </option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="Prefer not to say">
+              Prefer not to say
+            </option>
+          </select>
+
+          <div class="sensitive-note">
+            These values are never inferred from your resume.
+            They are only used when you explicitly provide them.
+          </div>
+        </div>
+
+        <button
+          class="save-profile"
+          id="saveProfileButton"
+        >
+          Save Profile
+        </button>
+
+        <div
+          class="profile-status"
+          id="profileStatus"
+        ></div>
+      </section>
+
+      <div class="footer">
+        Ask Nagesh AI • Your information stays under your control
+      </div>
+
+    </div>
+  </div>
+
+  <script src="fieldMapper.js"></script>
+  <script src="applicantProfile.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

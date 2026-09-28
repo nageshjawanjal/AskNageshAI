@@ -32,7 +32,7 @@ He also uses AI-assisted development tools, including GitHub Copilot and GitHub 
 - **Project:** Arch — Property Facultative
 - **Role on Project:** Frontend Developer
 - **Team Size:** 12
-- **Technologies:** ReactJS, GraphQL, Azure DevOps, Azure Pipelines
+- **Technologies:** ReactJS, React Router, Jest, Git, GitHub, GraphQL, Azure DevOps, Azure Pipelines
 
 #### Responsibilities and Contributions
 
@@ -208,6 +208,20 @@ His hands-on AI experience includes:
 - GitHub Copilot
 - GitHub Copilot Agent
 
+### Version Control & CI/CD
+
+- Git
+
+- GitHub
+
+- Azure DevOps
+
+- Azure Pipelines
+
+- CI/CD
+
+- GitHub Actions (familiarity)
+
 ### Engineering and DevOps
 
 - Azure DevOps
@@ -220,6 +234,12 @@ His hands-on AI experience includes:
 - Application performance optimization
 - Code quality and maintainability
 
+### Testing
+
+- Jest
+
+- Unit Testing
+
 ### Integrations
 
 - Authentication
@@ -228,6 +248,28 @@ His hands-on AI experience includes:
 - Real-time system integrations
 - AI service integrations
 - API-driven integrations
+
+- SharePoint
+
+### Documentation & Collaboration
+
+- Technical Documentation
+
+- API Documentation
+
+### Security
+
+- Authentication
+
+- Input Validation
+
+- CORS
+
+- Security Headers
+
+- Rate Limiting
+
+- Secure API Integration
 
 ## Education
 
@@ -281,4 +323,4 @@ His strongest technical areas are:
 
 ## Current Technology Stack
 
-ReactJS | TypeScript | JavaScript (ES6+) | GraphQL | REST APIs | Zustand | Redux | Jest | Node.js | Express.js | OpenAI | Google Gemini | Server-Sent Events (SSE) | Azure DevOps | Firebase | MySQL
+ReactJS | React Router | TypeScript | JavaScript (ES6+) | GraphQL | REST APIs | Zustand | Redux | Jest | Git | GitHub | Node.js | Express.js | OpenAI | Google Gemini | Server-Sent Events (SSE) | Azure DevOps | Azure Pipelines | SharePoint | Firebase | MySQL

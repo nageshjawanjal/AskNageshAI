@@ -1,0 +1,15 @@
+{
+  "application": {
+    "visaSponsorshipRequired": null,
+    "workAuthorization": null,
+    "willingToRelocate": null,
+    "noticePeriod": null,
+    "salaryExpectation": null
+  },
+  "demographics": {
+    "gender": null,
+    "race": null,
+    "disabilityStatus": null,
+    "veteranStatus": null
+  }
+}
