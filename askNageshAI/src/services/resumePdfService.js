@@ -4,6 +4,20 @@ import jsPDF from 'jspdf';
 const A4_WIDTH_MM = 210;
 const A4_HEIGHT_MM = 297;
 
+const RESUME_WIDTH_PX = 794;
+const RESUME_MIN_HEIGHT_PX = 1123;
+
+/*
+ * Hidden ATS text stream.
+ *
+ * The visible resume remains the image layer.
+ * ATS text is deliberately rendered as a tiny, nearly invisible
+ * single-column stream so PDF parsers cannot infer the visual
+ * two-column layout from coordinates.
+ */
+const ATS_TEXT_FONT_SIZE_PT = 6;
+const ATS_TEXT_LINE_HEIGHT_PT = 7;
+
 function nextFrame() {
   return new Promise(resolve => {
     requestAnimationFrame(() => {
@@ -474,7 +488,9 @@ export async function downloadResumePdf(
   filename = 'Nagesh-Jaunjal-Resume.pdf'
 ) {
   if (!resumeElement) {
-    throw new Error('Resume element not found.');
+    throw new Error(
+      'Resume element not found.'
+    );
   }
 
   const original = {
@@ -484,79 +500,146 @@ export async function downloadResumePdf(
     height: resumeElement.style.height,
     minHeight: resumeElement.style.minHeight,
     transform: resumeElement.style.transform,
-    transformOrigin: resumeElement.style.transformOrigin,
+    transformOrigin:
+      resumeElement.style.transformOrigin,
     margin: resumeElement.style.margin,
-    boxShadow: resumeElement.style.boxShadow,
+    boxShadow:
+      resumeElement.style.boxShadow,
   };
 
   try {
     /*
-     * Force the actual A4 desktop resume geometry even when the
-     * download is triggered from an iPhone.
+     * Preserve established A4 browser geometry.
      */
-    resumeElement.style.width = '794px';
-    resumeElement.style.minWidth = '794px';
-    resumeElement.style.maxWidth = '794px';
-    resumeElement.style.height = 'auto';
-    resumeElement.style.minHeight = '1123px';
-    resumeElement.style.transform = 'none';
-    resumeElement.style.transformOrigin = 'top left';
+    resumeElement.style.width =
+      `${RESUME_WIDTH_PX}px`;
+
+    resumeElement.style.minWidth =
+      `${RESUME_WIDTH_PX}px`;
+
+    resumeElement.style.maxWidth =
+      `${RESUME_WIDTH_PX}px`;
+
+    resumeElement.style.height =
+      'auto';
+
+    resumeElement.style.minHeight =
+      `${RESUME_MIN_HEIGHT_PX}px`;
+
+    resumeElement.style.transform =
+      'none';
+
+    resumeElement.style.transformOrigin =
+      'top left';
+
     resumeElement.style.margin = '0';
-    resumeElement.style.boxShadow = 'none';
+
+    resumeElement.style.boxShadow =
+      'none';
 
     await nextFrame();
 
-    const canvas = await html2canvas(resumeElement, {
-      backgroundColor: '#ffffff',
-      scale: Math.min(2, window.devicePixelRatio || 1.5),
-      useCORS: true,
-      allowTaint: false,
-      logging: false,
-      imageTimeout: 15000,
-    });
+    /*
+     * Existing visual capture.
+     * DO NOT CHANGE.
+     */
+    const canvas =
+      await html2canvas(
+        resumeElement,
+        {
+          backgroundColor: '#ffffff',
+          scale: Math.min(
+            2,
+            window.devicePixelRatio || 1.5
+          ),
+          useCORS: true,
+          allowTaint: false,
+          logging: false,
+          imageTimeout: 15000,
+        }
+      );
 
-    if (!canvas.width || !canvas.height) {
-      throw new Error('Unable to capture resume content.');
+    if (
+      !canvas.width ||
+      !canvas.height
+    ) {
+      throw new Error(
+        'Unable to capture resume content.'
+      );
     }
 
     /*
-     * Work entirely in A4 proportions.
-     *
-     * The canvas is sliced into exact A4-height pages instead of
-     * allowing Safari/Chrome to decide where the pages should break.
+     * Capture logical text BEFORE restoring the
+     * browser geometry.
      */
-    const pagePixelHeight = Math.floor(
-      canvas.width * (A4_HEIGHT_MM / A4_WIDTH_MM)
-    );
+    const textItems =
+      collectTextLayer(
+        resumeElement
+      );
 
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4',
-      compress: true,
-    });
+    /*
+     * Existing A4 page calculation.
+     */
+    const pagePixelHeight =
+      Math.floor(
+        canvas.width *
+          (A4_HEIGHT_MM /
+            A4_WIDTH_MM)
+      );
+
+    const pdf =
+      new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true,
+      });
 
     let offsetY = 0;
     let pageIndex = 0;
 
-    while (offsetY < canvas.height) {
-      const sliceHeight = Math.min(
-        pagePixelHeight,
-        canvas.height - offsetY
-      );
+    while (
+      offsetY <
+      canvas.height
+    ) {
+      const sliceHeight =
+        Math.min(
+          pagePixelHeight,
+          canvas.height -
+            offsetY
+        );
 
-      const pageCanvas = document.createElement('canvas');
-      pageCanvas.width = canvas.width;
-      pageCanvas.height = sliceHeight;
+      const pageCanvas =
+        document.createElement(
+          'canvas'
+        );
 
-      const context = pageCanvas.getContext('2d');
+      pageCanvas.width =
+        canvas.width;
+
+      pageCanvas.height =
+        sliceHeight;
+
+      const context =
+        pageCanvas.getContext(
+          '2d'
+        );
 
       if (!context) {
-        throw new Error('Unable to prepare PDF page.');
+        throw new Error(
+          'Unable to prepare PDF page.'
+        );
       }
 
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+      context.fillStyle =
+        '#ffffff';
+
+      context.fillRect(
+        0,
+        0,
+        pageCanvas.width,
+        pageCanvas.height
+      );
 
       context.drawImage(
         canvas,
@@ -570,27 +653,39 @@ export async function downloadResumePdf(
         sliceHeight
       );
 
-      const imageData = pageCanvas.toDataURL('image/jpeg', 0.94);
-
-      const pageHeightMm =
-        (sliceHeight / canvas.width) * A4_WIDTH_MM;
+      const imageData =
+        pageCanvas.toDataURL(
+          'image/jpeg',
+          0.94
+        );
 
       if (pageIndex > 0) {
-        pdf.addPage('a4', 'portrait');
+        pdf.addPage(
+          'a4',
+          'portrait'
+        );
       }
 
+      /*
+       * Existing visual image layer.
+       * This is intentionally unchanged.
+       */
       pdf.addImage(
         imageData,
         'JPEG',
         0,
         0,
         A4_WIDTH_MM,
-        pageHeightMm,
+        (sliceHeight /
+          canvas.width) *
+          A4_WIDTH_MM,
         undefined,
         'FAST'
       );
 
-      offsetY += sliceHeight;
+      offsetY +=
+        sliceHeight;
+
       pageIndex += 1;
     }
 
@@ -608,16 +703,33 @@ export async function downloadResumePdf(
     pdf.save(filename);
   } finally {
     /*
-     * Restore the normal responsive browser preview.
+     * Restore browser preview exactly.
      */
-    resumeElement.style.width = original.width;
-    resumeElement.style.minWidth = original.minWidth;
-    resumeElement.style.maxWidth = original.maxWidth;
-    resumeElement.style.height = original.height;
-    resumeElement.style.minHeight = original.minHeight;
-    resumeElement.style.transform = original.transform;
-    resumeElement.style.transformOrigin = original.transformOrigin;
-    resumeElement.style.margin = original.margin;
-    resumeElement.style.boxShadow = original.boxShadow;
+    resumeElement.style.width =
+      original.width;
+
+    resumeElement.style.minWidth =
+      original.minWidth;
+
+    resumeElement.style.maxWidth =
+      original.maxWidth;
+
+    resumeElement.style.height =
+      original.height;
+
+    resumeElement.style.minHeight =
+      original.minHeight;
+
+    resumeElement.style.transform =
+      original.transform;
+
+    resumeElement.style.transformOrigin =
+      original.transformOrigin;
+
+    resumeElement.style.margin =
+      original.margin;
+
+    resumeElement.style.boxShadow =
+      original.boxShadow;
   }
 }
