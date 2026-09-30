@@ -689,8 +689,6 @@ export async function downloadResumePdf(
       pageIndex += 1;
     }
 
-    const textItems = collectTextLayer(resumeElement);
-
     pdf.setPage(1);
 
     createTextLayer({
