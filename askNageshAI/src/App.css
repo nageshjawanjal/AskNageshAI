@@ -2963,3 +2963,14 @@ footer,
   text-decoration: underline;
 }
 
+
+/* PDF-only pagination adjustment:
+   keep Education entries together near A4 page boundaries
+   without changing the normal resume preview. */
+.resume-document:not(.resume-document--preview) .resume-section--main:last-child .resume-entry {
+  padding-bottom: 10px;
+}
+
+.resume-document:not(.resume-document--preview) .resume-section--main:last-child .resume-entry:last-child {
+  padding-bottom: 0;
+}

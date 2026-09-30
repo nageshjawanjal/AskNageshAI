@@ -9,6 +9,7 @@ const env = {
 
   allowedOrigins: [
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://192.168.1.8:5173",
     "https://ask-nagesh-ai.vercel.app",
   ],
