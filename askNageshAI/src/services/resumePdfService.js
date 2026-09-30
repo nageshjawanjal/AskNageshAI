@@ -26,97 +26,156 @@ function nextFrame() {
   });
 }
 
-function cleanText(value = '') {
-  return String(value)
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/\[(.*?)\]\((.*?)\)/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 /**
  * Collect text from a specific DOM root.
  *
  * Text is extracted line-by-line from the rendered DOM.
- * Coordinates are retained only so we can preserve page ownership
- * where useful. The final ATS stream does NOT use these coordinates.
+ * Coordinates are retained so the PDF text layer can be mapped
+ * directly over the corresponding visible text.
  */
+function cleanResumeText(value) {
+  return String(value || "")
+    .replace(/\u00a0/g, " ")
+    .replace(/^[•▪◦●]\s*/, "")
+    .replace(/^[-*]\s+/, "")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseCssRgb(value) {
+  if (!value) return null;
+
+  const match = value.match(/rgba?\(([^)]+)\)/i);
+  if (!match) return null;
+
+  const parts = match[1].split(",").map((part) => Number.parseFloat(part.trim()));
+  if (parts.length < 3) return null;
+
+  const alpha = parts.length >= 4 ? parts[3] : 1;
+  if (!Number.isFinite(alpha) || alpha < 0.98) return null;
+
+  return [
+    Math.max(0, Math.min(255, Math.round(parts[0]))),
+    Math.max(0, Math.min(255, Math.round(parts[1]))),
+    Math.max(0, Math.min(255, Math.round(parts[2]))),
+  ];
+}
+
+function getEffectiveBackgroundColor(element) {
+  let current = element;
+
+  while (current) {
+    const backgroundColor = parseCssRgb(
+      window.getComputedStyle(current).backgroundColor
+    );
+
+    if (backgroundColor) {
+      return backgroundColor;
+    }
+
+    current = current.parentElement;
+  }
+
+  return null;
+}
+
 function collectRootText(root) {
   if (!root) return [];
 
-  const items = [];
-
   const walker = document.createTreeWalker(
     root,
-    NodeFilter.SHOW_TEXT
+    NodeFilter.SHOW_TEXT,
+    {
+      acceptNode(node) {
+        const parent = node.parentElement;
+
+        if (!parent) {
+          return NodeFilter.FILTER_REJECT;
+        }
+
+        const style = window.getComputedStyle(parent);
+
+        if (
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          Number.parseFloat(style.opacity || "1") === 0
+        ) {
+          return NodeFilter.FILTER_REJECT;
+        }
+
+        const text = node.textContent || "";
+
+        if (!text.trim()) {
+          return NodeFilter.FILTER_REJECT;
+        }
+
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    }
   );
 
+  const items = [];
   let node;
 
   while ((node = walker.nextNode())) {
-    const rawText = node.textContent || '';
-
-    if (!rawText.trim()) continue;
-
+    const text = node.textContent || "";
     const parent = node.parentElement;
 
     if (!parent) continue;
 
-    if (
-      parent.closest('[aria-hidden="true"]') ||
-      parent.closest('script') ||
-      parent.closest('style')
-    ) {
-      continue;
-    }
+    const style = window.getComputedStyle(parent);
+    const fontSize = Number.parseFloat(style.fontSize) || 9;
+    const fontWeight = Number.parseInt(style.fontWeight, 10) || 400;
+    const backgroundColor = getEffectiveBackgroundColor(parent);
 
-    const computedStyle =
-      window.getComputedStyle(parent);
+    const range = document.createRange();
+    const lineMap = new Map();
 
-    const lines = new Map();
-
-    for (
-      let index = 0;
-      index < rawText.length;
-      index += 1
-    ) {
-      const range = document.createRange();
-
+    for (let index = 0; index < text.length; index += 1) {
       range.setStart(node, index);
       range.setEnd(node, index + 1);
 
-      const rect =
-        range.getBoundingClientRect();
+      const rect = range.getBoundingClientRect();
 
-      if (!rect.width || !rect.height) continue;
+      if (!rect.width && !rect.height) continue;
 
-      const lineKey =
-        Math.round(rect.top * 10) / 10;
+      const topKey = Math.round(rect.top * 10) / 10;
 
-      if (!lines.has(lineKey)) {
-        lines.set(lineKey, {
-          text: '',
+      let line = lineMap.get(topKey);
+
+      if (!line) {
+        line = {
+          text: "",
           top: rect.top,
-          height: rect.height,
-        });
+          left: rect.left,
+          right: rect.right,
+          height: rect.height || fontSize,
+        };
+
+        lineMap.set(topKey, line);
       }
 
-      lines.get(lineKey).text += rawText[index];
+      line.text += text[index];
+      line.left = Math.min(line.left, rect.left);
+      line.right = Math.max(line.right, rect.right);
+      line.height = Math.max(line.height, rect.height || fontSize);
     }
 
-    lines.forEach(line => {
-      const text = cleanText(line.text);
+    lineMap.forEach((line) => {
+      const cleaned = cleanResumeText(line.text);
 
-      if (!text) return;
+      if (!cleaned) return;
 
       items.push({
-        text,
+        text: cleaned,
         top: line.top,
+        left: line.left,
+        width: Math.max(0, line.right - line.left),
         height: line.height,
-        fontSize:
-          parseFloat(computedStyle.fontSize) || 10,
-        fontWeight:
-          computedStyle.fontWeight || '400',
+        fontSize,
+        fontWeight,
+        backgroundColor,
       });
     });
   }
@@ -234,147 +293,194 @@ function collectTextLayer(resumeElement) {
  * - ATS receives one continuous logical text stream
  * - physical two-column coordinates cannot interfere with parsing
  */
-function createTextLayer({
-  pdf,
-  textItems,
-}) {
-  if (!textItems.length) return;
+function sampleCanvasBackgroundColor(canvas, resumeRect, item) {
+  try {
+    const context = canvas.getContext("2d", { willReadFrequently: true });
 
-  const normalizedItems = [];
-
-  textItems.forEach(item => {
-    const previous =
-      normalizedItems[normalizedItems.length - 1];
-
-    if (
-      previous &&
-      previous.text === item.text
-    ) {
-      return;
+    if (!context || !canvas.width || !canvas.height) {
+      return null;
     }
 
-    normalizedItems.push(item);
-  });
+    const scaleX = canvas.width / resumeRect.width;
+    const scaleY = canvas.height / resumeRect.height;
 
-  pdf.setFont('helvetica', 'normal');
-  /*
-   * Use normal selectable PDF text.
-   * Place it on the white resume content area so it does
-   * not appear over the dark sidebar.
-   */
-  pdf.setFontSize(1);
-  pdf.setTextColor(255, 255, 255);
+    const relativeLeft = item.left - resumeRect.left;
+    const relativeTop = item.top - resumeRect.top;
+
+    const points = [
+      [relativeLeft - 5, relativeTop + item.height / 2],
+      [relativeLeft + item.width + 5, relativeTop + item.height / 2],
+      [relativeLeft + item.width / 2, relativeTop - 4],
+      [relativeLeft + item.width / 2, relativeTop + item.height + 4],
+    ];
+
+    const colors = [];
+
+    points.forEach(([x, y]) => {
+      const pixelX = Math.round(x * scaleX);
+      const pixelY = Math.round(y * scaleY);
+
+      if (
+        pixelX < 0 ||
+        pixelY < 0 ||
+        pixelX >= canvas.width ||
+        pixelY >= canvas.height
+      ) {
+        return;
+      }
+
+      const data = context.getImageData(pixelX, pixelY, 1, 1).data;
+
+      colors.push([data[0], data[1], data[2]]);
+    });
+
+    if (!colors.length) return null;
+
+    const counts = new Map();
+
+    colors.forEach((color) => {
+      const key = color.map((value) => Math.round(value / 8)).join(",");
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    let bestKey = null;
+    let bestCount = -1;
+
+    counts.forEach((count, key) => {
+      if (count > bestCount) {
+        bestCount = count;
+        bestKey = key;
+      }
+    });
+
+    if (!bestKey) return colors[0];
+
+    return bestKey.split(",").map((value) => Number(value) * 8);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Adds real selectable PDF text directly over the corresponding
+ * visual text coordinates.
+ *
+ * The rasterized resume remains the source of truth for appearance.
+ * This layer only provides selectable/searchable PDF text.
+ */
+function createTextLayer({ pdf, textItems, canvas, resumeElement }) {
+  if (!pdf || !textItems?.length || !canvas || !resumeElement) {
+    return;
+  }
+
+  const resumeRect = resumeElement.getBoundingClientRect();
+
+  if (!resumeRect.width || !resumeRect.height) {
+    return;
+  }
+
+  const scaleY = canvas.height / resumeRect.height;
+
+  const pagePixelHeight =
+    canvas.width * (A4_HEIGHT_MM / A4_WIDTH_MM);
+
+  const pageCssHeight = pagePixelHeight / scaleY;
+
+  const pdfXScale = A4_WIDTH_MM / resumeRect.width;
+  const pdfYScale = A4_HEIGHT_MM / pageCssHeight;
 
   const pageCount = pdf.getNumberOfPages();
 
-  /*
-   * Use only the pages that already exist.
-   * Never add a page from the ATS text layer.
-   */
-  const pageWidth = A4_WIDTH_MM;
-  const pageHeight = A4_HEIGHT_MM;
+  const normalizedItems = [];
+  const seen = new Set();
 
-  /*
-   * Keep ATS text entirely inside the white/main resume area.
-   * The sidebar occupies roughly the first 65mm of the page.
-   */
-  const marginX = 70;
-  const marginY = 3;
+  textItems.forEach((item) => {
+    if (!item?.text?.trim()) return;
 
-  /*
-   * Use one continuous ATS column per existing PDF page.
-   * This preserves the logical text order when selecting/copying.
-   */
-  const columnWidth =
-    pageWidth - marginX - 4;
-
-  /*
-   * Build the complete logical text stream first.
-   * This preserves the ATS ordering already established
-   * by the text-item collection logic.
-   */
-  const logicalLines = [];
-
-  normalizedItems.forEach(item => {
-    const wrapped = pdf.splitTextToSize(
+    const key = [
       item.text,
-      columnWidth
+      Math.round(item.left * 10),
+      Math.round(item.top * 10),
+    ].join("|");
+
+    if (seen.has(key)) return;
+
+    seen.add(key);
+    normalizedItems.push(item);
+  });
+
+  const itemsByPage = Array.from(
+    { length: pageCount },
+    () => []
+  );
+
+  normalizedItems.forEach((item) => {
+    const relativeTop = item.top - resumeRect.top;
+    const relativeLeft = item.left - resumeRect.left;
+
+    if (relativeTop < -2) return;
+
+    let pageIndex = Math.floor(relativeTop / pageCssHeight);
+
+    if (pageIndex < 0) {
+      pageIndex = 0;
+    }
+
+    if (pageIndex >= pageCount) {
+      pageIndex = pageCount - 1;
+    }
+
+    const pageTop = relativeTop - pageIndex * pageCssHeight;
+
+    const fontSizePt = Math.max(
+      1,
+      Math.min(18, item.fontSize * 72 / 96)
     );
 
-    wrapped.forEach(line => {
-      logicalLines.push(line);
+    itemsByPage[pageIndex].push({
+      ...item,
+      x: Math.max(0, relativeLeft * pdfXScale),
+      y: Math.max(0, pageTop * pdfYScale),
+      fontSizePt,
     });
   });
 
   /*
-   * Distribute the logical stream sequentially across
-   * the existing pages.
-   *
-   * Page 1 -> continuous text
-   * Page 2 -> continuation
-   *
-   * No new pages are created.
+   * Important:
+   * jsPDF resets graphics state when switching pages.
+   * Therefore opacity MUST be applied after setPage()
+   * for every individual page.
    */
-  const columnsPerPage = 1;
-  const totalColumns =
-    pageCount * columnsPerPage;
+  const invisibleTextState = new pdf.GState({
+    opacity: 0,
+  });
 
-  const linesPerColumn = Math.ceil(
-    logicalLines.length / totalColumns
-  );
+  const normalTextState = new pdf.GState({
+    opacity: 1,
+  });
 
-  for (
-    let columnIndex = 0;
-    columnIndex < totalColumns;
-    columnIndex += 1
-  ) {
-    const pageNumber =
-      Math.floor(
-        columnIndex / columnsPerPage
-      ) + 1;
+  itemsByPage.forEach((items, pageIndex) => {
+    if (!items.length) return;
 
-    if (pageNumber > pageCount) {
-      break;
-    }
+    pdf.setPage(pageIndex + 1);
 
-    pdf.setPage(pageNumber);
+    // Apply invisible state AFTER switching to this page.
+    pdf.setGState(invisibleTextState);
 
-    const x = marginX;
+    items.forEach((item) => {
+      const weight = item.fontWeight >= 600 ? "bold" : "normal";
 
-    const startIndex =
-      columnIndex * linesPerColumn;
+      pdf.setFont("helvetica", weight);
+      pdf.setFontSize(item.fontSizePt);
 
-    const endIndex = Math.min(
-      startIndex + linesPerColumn,
-      logicalLines.length
-    );
+      pdf.text(item.text, item.x, item.y, {
+        baseline: "top",
+      });
+    });
 
-    let y = marginY;
-
-    for (
-      let lineIndex = startIndex;
-      lineIndex < endIndex;
-      lineIndex += 1
-    ) {
-      if (
-        y >
-        pageHeight - marginY
-      ) {
-        break;
-      }
-
-      pdf.text(
-        logicalLines[lineIndex],
-        x,
-        y
-      );
-
-      y +=
-        ATS_TEXT_LINE_HEIGHT_PT *
-        0.352778;
-    }
-  }
-
+    // Restore normal graphics state for this page.
+    pdf.setGState(normalTextState);
+  });
 }
 
 export async function downloadResumePdf(
@@ -588,6 +694,8 @@ export async function downloadResumePdf(
     createTextLayer({
       pdf,
       textItems,
+      canvas,
+      resumeElement,
     });
 
     pdf.save(filename);
