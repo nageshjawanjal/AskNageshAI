@@ -1,0 +1,123 @@
+const fs = require('fs');
+const path = require('path');
+
+const { getResumeProfile } = require('../resume/resumeProfile');
+
+const PROFILE_PATH = path.join(
+  __dirname,
+  '../../data/applicantProfile.json'
+);
+
+function readApplicationProfile() {
+  try {
+    const raw = fs.readFileSync(PROFILE_PATH, 'utf8');
+    return JSON.parse(raw);
+  } catch (error) {
+    console.error('Applicant profile read error:', error);
+
+    return {
+      application: {},
+      demographics: {},
+    };
+  }
+}
+
+function splitName(name = '') {
+  const normalized = String(name).trim();
+
+  if (!normalized) {
+    return {
+      firstName: '',
+      lastName: '',
+    };
+  }
+
+  const parts = normalized.split(/\s+/);
+
+  return {
+    firstName: parts[0] || '',
+    lastName: parts.slice(1).join(' '),
+  };
+}
+
+function getApplicantProfile() {
+  const resume = getResumeProfile();
+  const application = readApplicationProfile();
+
+  const name = splitName(resume.name);
+
+  const contact = resume.contact || {};
+
+  return {
+    firstName: name.firstName,
+    lastName: name.lastName,
+    fullName: String(resume.name || '').trim(),
+
+    email: String(contact.email || ''),
+    phone: String(contact.phone || ''),
+    location: String(contact.location || ''),
+    linkedinUrl: String(contact.linkedin || ''),
+    githubUrl: String(contact.github || ''),
+
+    currentRole: String(
+      resume.workHistory?.[0]?.role || ''
+    ),
+
+    currentCompany: String(
+      resume.workHistory?.[0]?.company || ''
+    ),
+
+    totalExperience: String(
+      resume.experience?.display || ''
+    ),
+
+    graduationYear: extractGraduationYear(resume.education),
+
+    application: {
+      visaSponsorshipRequired:
+        application.application?.visaSponsorshipRequired ?? null,
+
+      workAuthorization:
+        application.application?.workAuthorization ?? null,
+
+      willingToRelocate:
+        application.application?.willingToRelocate ?? null,
+
+      noticePeriod:
+        application.application?.noticePeriod ?? null,
+
+      salaryExpectation:
+        application.application?.salaryExpectation ?? null,
+    },
+
+    demographics: {
+      gender:
+        application.demographics?.gender ?? null,
+
+      race:
+        application.demographics?.race ?? null,
+
+      disabilityStatus:
+        application.demographics?.disabilityStatus ?? null,
+
+      veteranStatus:
+        application.demographics?.veteranStatus ?? null,
+    },
+  };
+}
+
+function extractGraduationYear(education) {
+  if (!Array.isArray(education)) {
+    return '';
+  }
+
+  const text = JSON.stringify(education);
+
+  const match = text.match(/\b(19|20)\d{2}\b/);
+
+  return match ? match[0] : '';
+}
+
+module.exports = {
+  getApplicantProfile,
+};

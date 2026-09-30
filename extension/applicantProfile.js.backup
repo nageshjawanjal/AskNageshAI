@@ -1,0 +1,270 @@
+"use strict";
+
+/*
+ * Ask Nagesh Job Assistant
+ * Backend Applicant Profile Client
+ *
+ * The backend is the source of truth for applicant information.
+ *
+ * Resume-derived information comes from:
+ *   server/data/resume.md
+ *
+ * Application-specific information comes from:
+ *   server/data/applicantProfile.json
+ *
+ * The extension only consumes the normalized API response.
+ */
+
+const APPLICANT_PROFILE_API =
+  "http://localhost:5001/api/applicant-profile";
+
+const DEFAULT_PROFILE = {
+  firstName: "",
+  lastName: "",
+  fullName: "",
+  email: "",
+  phone: "",
+
+  linkedin: "",
+  github: "",
+  portfolio: "",
+
+  address: "",
+  city: "",
+  state: "",
+  country: "",
+  postalCode: "",
+
+  yearsExperience: "",
+  currentCompany: "",
+  currentRole: "",
+  noticePeriod: "",
+
+  salaryExpectation: "",
+
+  visaSponsorship: "",
+  workAuthorization: "",
+  willingToRelocate: "",
+
+  degree: "",
+  university: "",
+  graduationYear: "",
+
+  gender: "",
+  raceEthnicity: "",
+  disability: "",
+  veteranStatus: ""
+};
+
+function normalizeProfile(profile = {}) {
+  const application =
+    profile.application || {};
+
+  const demographics =
+    profile.demographics || {};
+
+  return {
+    ...DEFAULT_PROFILE,
+
+    firstName: String(
+      profile.firstName || ""
+    ),
+
+    lastName: String(
+      profile.lastName || ""
+    ),
+
+    fullName: String(
+      profile.fullName || ""
+    ),
+
+    email: String(
+      profile.email || ""
+    ),
+
+    phone: String(
+      profile.phone || ""
+    ),
+
+    linkedin: String(
+      profile.linkedinUrl ||
+      profile.linkedin ||
+      ""
+    ),
+
+    github: String(
+      profile.githubUrl ||
+      profile.github ||
+      ""
+    ),
+
+    portfolio: String(
+      profile.portfolioUrl ||
+      profile.portfolio ||
+      ""
+    ),
+
+    address: String(
+      profile.address || ""
+    ),
+
+    city: String(
+      profile.city || ""
+    ),
+
+    state: String(
+      profile.state || ""
+    ),
+
+    country: String(
+      profile.country || ""
+    ),
+
+    postalCode: String(
+      profile.postalCode || ""
+    ),
+
+    yearsExperience: String(
+      profile.totalExperience ||
+      profile.yearsExperience ||
+      ""
+    ),
+
+    currentCompany: String(
+      profile.currentCompany || ""
+    ),
+
+    currentRole: String(
+      profile.currentRole || ""
+    ),
+
+    noticePeriod: String(
+      application.noticePeriod || ""
+    ),
+
+    salaryExpectation: String(
+      application.salaryExpectation || ""
+    ),
+
+    visaSponsorship: normalizeNullableValue(
+      application.visaSponsorshipRequired
+    ),
+
+    workAuthorization: normalizeNullableValue(
+      application.workAuthorization
+    ),
+
+    willingToRelocate: normalizeNullableValue(
+      application.willingToRelocate
+    ),
+
+    degree: String(
+      profile.degree || ""
+    ),
+
+    university: String(
+      profile.university || ""
+    ),
+
+    graduationYear: String(
+      profile.graduationYear || ""
+    ),
+
+    gender: normalizeNullableValue(
+      demographics.gender
+    ),
+
+    raceEthnicity: normalizeNullableValue(
+      demographics.race
+    ),
+
+    disability: normalizeNullableValue(
+      demographics.disabilityStatus
+    ),
+
+    veteranStatus: normalizeNullableValue(
+      demographics.veteranStatus
+    )
+  };
+}
+
+function normalizeNullableValue(value) {
+  if (
+    value === null ||
+    value === undefined
+  ) {
+    return "";
+  }
+
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    return String(value);
+  }
+
+  return "";
+}
+
+async function getApplicantProfile() {
+  const response =
+    await fetch(APPLICANT_PROFILE_API, {
+      method: "GET",
+      headers: {
+        Accept: "application/json"
+      }
+    });
+
+  if (!response.ok) {
+    throw new Error(
+      `Applicant profile request failed (${response.status})`
+    );
+  }
+
+  const result =
+    await response.json();
+
+  if (!result?.success) {
+    throw new Error(
+      result?.error ||
+      "Applicant profile could not be loaded."
+    );
+  }
+
+  return normalizeProfile(
+    result.profile
+  );
+}
+
+/*
+ * Kept for compatibility with the current UI.
+ *
+ * Profile data is now backend-owned, so these
+ * functions no longer write the main applicant
+ * profile into Chrome storage.
+ */
+async function saveApplicantProfile() {
+  throw new Error(
+    "Applicant profile is managed by the Ask Nagesh AI backend."
+  );
+}
+
+async function updateApplicantField() {
+  throw new Error(
+    "Applicant profile is managed by the Ask Nagesh AI backend."
+  );
+}
+
+async function clearApplicantProfile() {
+  throw new Error(
+    "Applicant profile is managed by the Ask Nagesh AI backend."
+  );
+}
+
+async function getApplicantValue(key) {
+  const profile =
+    await getApplicantProfile();
+
+  return profile[key] ?? "";
+}
