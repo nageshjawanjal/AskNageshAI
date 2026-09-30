@@ -280,10 +280,13 @@ function createTextLayer({
    */
   const marginX = 70;
   const marginY = 3;
-  const columnGap = 3;
 
+  /*
+   * Use one continuous ATS column per existing PDF page.
+   * This preserves the logical text order when selecting/copying.
+   */
   const columnWidth =
-    (pageWidth - marginX - 4 - columnGap) / 2;
+    pageWidth - marginX - 4;
 
   /*
    * Build the complete logical text stream first.
@@ -304,14 +307,15 @@ function createTextLayer({
   });
 
   /*
-   * Distribute the logical stream across the existing pages:
+   * Distribute the logical stream sequentially across
+   * the existing pages.
    *
-   * Page 1 -> left column -> right column
-   * Page 2 -> left column -> right column
+   * Page 1 -> continuous text
+   * Page 2 -> continuation
    *
    * No new pages are created.
    */
-  const columnsPerPage = 2;
+  const columnsPerPage = 1;
   const totalColumns =
     pageCount * columnsPerPage;
 
@@ -335,15 +339,7 @@ function createTextLayer({
 
     pdf.setPage(pageNumber);
 
-    const columnOnPage =
-      columnIndex % columnsPerPage;
-
-    const x =
-      columnOnPage === 0
-        ? marginX
-        : marginX +
-          columnWidth +
-          columnGap;
+    const x = marginX;
 
     const startIndex =
       columnIndex * linesPerColumn;
