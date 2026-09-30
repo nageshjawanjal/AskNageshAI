@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import useResumeLoadingMessage from '../../hooks/useResumeLoadingMessage';
 import { DEFAULT_RESUME_THEME } from '../../data/resume/resumeThemes';
 import { getResume } from '../../services/resumeService';
 import { downloadResumePdf } from '../../services/resumePdfService';
@@ -13,6 +14,7 @@ function ResumePage() {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
+  const resumeLoadingMessage = useResumeLoadingMessage(loading);
 
   useEffect(() => {
     getResume()
@@ -56,8 +58,26 @@ function ResumePage() {
       />
 
       {loading && (
-        <div className="resume-state">
-          Loading current resume data…
+        <div className="resume-state resume-loading-state">
+          <div className="message-label">
+            <span className="assistant-label-icon">✦</span>
+            Ask Nagesh AI
+          </div>
+
+          <div className="thinking-content">
+            <span
+              key={resumeLoadingMessage}
+              className="thinking-text"
+            >
+              {resumeLoadingMessage}
+            </span>
+
+            <span className="thinking-dots">
+              <span>.</span>
+              <span>.</span>
+              <span>.</span>
+            </span>
+          </div>
         </div>
       )}
 
