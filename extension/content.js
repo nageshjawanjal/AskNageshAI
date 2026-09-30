@@ -11,102 +11,84 @@
     const labels = [];
 
     if (element.labels) {
-      element.labels.forEach(
-        (label) => {
-          const text =
-            normalizeText(
-              label.innerText ||
-              label.textContent
-            );
+      element.labels.forEach((label) => {
+        const text = normalizeText(
+          label.innerText || label.textContent
+        );
 
-          if (text) {
-            labels.push(text);
-          }
+        if (text) {
+          labels.push(text);
         }
-      );
+      });
     }
 
-    const ariaLabel =
-      element.getAttribute(
-        "aria-label"
-      );
+    const ariaLabel = element.getAttribute("aria-label");
 
     if (ariaLabel) {
-      labels.push(
-        normalizeText(
-          ariaLabel
-        )
-      );
+      labels.push(normalizeText(ariaLabel));
     }
 
-    const labelledBy =
-      element.getAttribute(
-        "aria-labelledby"
-      );
+    const labelledBy = element.getAttribute("aria-labelledby");
 
     if (labelledBy) {
-      labelledBy
-        .split(/\s+/)
-        .forEach((id) => {
-          const label =
-            document.getElementById(
-              id
-            );
+      labelledBy.split(/\s+/).forEach((id) => {
+        const label = document.getElementById(id);
 
-          if (!label) {
-            return;
-          }
+        if (!label) {
+          return;
+        }
 
-          const text =
-            normalizeText(
-              label.innerText ||
-              label.textContent
-            );
+        const text = normalizeText(
+          label.innerText || label.textContent
+        );
 
-          if (text) {
-            labels.push(text);
-          }
-        });
+        if (text) {
+          labels.push(text);
+        }
+      });
     }
 
-    return [
-      ...new Set(labels)
-    ].join(" | ");
+    /*
+     * Some forms place the option text beside the input
+     * without using a <label>.
+     */
+    const parent = element.parentElement;
+
+    if (parent) {
+      const parentText = normalizeText(
+        parent.innerText || parent.textContent
+      );
+
+      if (parentText) {
+        labels.push(parentText.slice(0, 200));
+      }
+    }
+
+    return [...new Set(labels)].join(" | ");
   }
 
   function getNearbyText(element) {
-    const parent =
-      element.parentElement;
+    const parent = element.parentElement;
 
     if (!parent) {
       return "";
     }
 
     return normalizeText(
-      parent.innerText ||
-      parent.textContent
+      parent.innerText || parent.textContent
     ).slice(0, 250);
   }
 
   function getFieldType(element) {
-    if (
-      element.tagName ===
-      "SELECT"
-    ) {
+    if (element.tagName === "SELECT") {
       return "select";
     }
 
-    if (
-      element.tagName ===
-      "TEXTAREA"
-    ) {
+    if (element.tagName === "TEXTAREA") {
       return "textarea";
     }
 
-    return (
-      element.type ||
-      "text"
-    );
+    return element.type || "text";
   }
 
   function isVisible(element) {
@@ -114,18 +96,12 @@
       return false;
     }
 
-    const style =
-      window.getComputedStyle(
-        element
-      );
-
-    const rect =
-      element.getBoundingClientRect();
+    const style = window.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
 
     return (
       style.display !== "none" &&
-      style.visibility !==
-        "hidden" &&
+      style.visibility !== "hidden" &&
       style.opacity !== "0" &&
       rect.width > 0 &&
       rect.height > 0
@@ -140,77 +116,81 @@
     ).filter(isVisible);
   }
 
+  function getRadioGroupText(element) {
+    if (element.type !== "radio") {
+      return "";
+    }
+
+    const name = element.getAttribute("name");
+
+    if (!name) {
+      return "";
+    }
+
+    const group = Array.from(
+      document.querySelectorAll(
+        `input[type="radio"][name="${CSS.escape(name)}"]`
+      )
+    ).filter(isVisible);
+
+    return group
+      .map((radio) => getLabelText(radio))
+      .filter(Boolean)
+      .join(" | ");
+  }
+
   function getFields() {
-    return getElements().map(
-      (element, index) => ({
-        index,
+    return getElements().map((element, index) => ({
+      index,
 
-        tagName:
-          element.tagName.toLowerCase(),
+      tagName: element.tagName.toLowerCase(),
 
-        type:
-          getFieldType(element),
+      type: getFieldType(element),
 
-        name:
-          element.getAttribute(
-            "name"
-          ) || "",
+      name: element.getAttribute("name") || "",
 
-        id:
-          element.id || "",
+      id: element.id || "",
 
-        placeholder:
-          element.getAttribute(
-            "placeholder"
-          ) || "",
+      placeholder:
+        element.getAttribute("placeholder") || "",
 
-        ariaLabel:
-          element.getAttribute(
-            "aria-label"
-          ) || "",
+      ariaLabel:
+        element.getAttribute("aria-label") || "",
 
-        label:
-          getLabelText(
-            element
-          ),
+      label: getLabelText(element),
 
-        nearbyText:
-          getNearbyText(
-            element
-          ),
+      nearbyText: getNearbyText(element),
 
-        required:
-          element.required,
+      groupText: getRadioGroupText(element),
 
-        disabled:
-          element.disabled,
+      required: element.required,
 
-        readOnly:
-          element.readOnly,
+      disabled: element.disabled,
 
-        value:
-          element.value || ""
-      })
-    );
+      readOnly: element.readOnly,
+
+      value: element.value || "",
+
+      checked:
+        element.type === "radio" ||
+        element.type === "checkbox"
+          ? Boolean(element.checked)
+          : undefined
+    }));
   }
 
   function detectForm() {
     try {
-      const fields =
-        getFields();
+      const fields = getFields();
 
       return {
-        type:
-          "FORM_DETECTED",
+        type: "FORM_DETECTED",
 
-        url:
-          window.location.href,
+        url: window.location.href,
 
-        title:
-          document.title,
+        title: document.title,
 
-        fieldCount:
-          fields.length,
+        fieldCount: fields.length,
 
         fields
       };
@@ -221,114 +201,83 @@
       );
 
       return {
-        type:
-          "FORM_DETECTED",
+        type: "FORM_DETECTED",
 
-        url:
-          window.location.href,
+        url: window.location.href,
 
-        title:
-          document.title,
+        title: document.title,
 
         fieldCount: 0,
 
         fields: [],
 
-        error:
-          error.message
+        error: error.message
       };
     }
   }
 
-  function getFieldIdentity(
-    field
-  ) {
+  function getFieldIdentity(field) {
     return [
       field?.id,
       field?.name,
       field?.label,
       field?.ariaLabel,
       field?.placeholder,
-      field?.nearbyText
+      field?.nearbyText,
+      field?.groupText
     ]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
   }
 
-  function findField(
-    field
-  ) {
-    const elements =
-      getElements();
+  function findField(field) {
+    const elements = getElements();
 
     /*
      * First try the original index.
      *
-     * Because autofill now performs a fresh
-     * scan immediately before filling, this is
-     * reliable for the current DOM snapshot.
+     * Autofill performs a fresh scan immediately
+     * before filling, so this normally remains stable.
      */
     if (
-      Number.isInteger(
-        field?.index
-      ) &&
+      Number.isInteger(field?.index) &&
       elements[field.index]
     ) {
-      const candidate =
-        elements[field.index];
+      const candidate = elements[field.index];
 
-      /*
-       * Verify that the current element still
-       * resembles the detected field.
-       */
       const candidateData = {
-        id:
-          candidate.id || "",
+        id: candidate.id || "",
 
         name:
-          candidate.getAttribute(
-            "name"
-          ) || "",
+          candidate.getAttribute("name") || "",
 
-        label:
-          getLabelText(
-            candidate
-          ),
+        label: getLabelText(candidate),
 
         ariaLabel:
-          candidate.getAttribute(
-            "aria-label"
-          ) || "",
+          candidate.getAttribute("aria-label") || "",
 
         placeholder:
-          candidate.getAttribute(
-            "placeholder"
-          ) || ""
+          candidate.getAttribute("placeholder") || "",
+
+        nearbyText: getNearbyText(candidate),
+
+        groupText:
+          getRadioGroupText(candidate)
       };
 
       const detectedIdentity =
-        getFieldIdentity(
-          field
-        );
+        getFieldIdentity(field);
 
       const currentIdentity =
-        getFieldIdentity(
-          candidateData
-        );
+        getFieldIdentity(candidateData);
 
       if (
         detectedIdentity &&
         currentIdentity &&
         (
-          detectedIdentity
-            .includes(
-              currentIdentity
-            ) ||
-          currentIdentity
-            .includes(
-              detectedIdentity
-            )
+          detectedIdentity.includes(currentIdentity) ||
+          currentIdentity.includes(detectedIdentity)
         )
       ) {
         return candidate;
@@ -340,19 +289,20 @@
      */
     if (field?.id) {
       const candidate =
-        document.getElementById(
-          field.id
-        );
+        document.getElementById(field.id);
 
-      if (
-        isVisible(candidate)
-      ) {
+      if (isVisible(candidate)) {
         return candidate;
       }
     }
 
     /*
      * Third pass: exact unique name.
+     *
+     * Important:
+     * Radio groups intentionally contain multiple
+     * elements with the same name, so this is only
+     * used when the name is unique.
      */
     if (field?.name) {
       const matches =
@@ -360,13 +310,9 @@
           document.querySelectorAll(
             `[name="${CSS.escape(field.name)}"]`
           )
-        ).filter(
-          isVisible
-        );
+        ).filter(isVisible);
 
-      if (
-        matches.length === 1
-      ) {
+      if (matches.length === 1) {
         return matches[0];
       }
     }
@@ -374,21 +320,15 @@
     /*
      * Fourth pass: placeholder.
      */
-    if (
-      field?.placeholder
-    ) {
+    if (field?.placeholder) {
       const matches =
         Array.from(
           document.querySelectorAll(
             `[placeholder="${CSS.escape(field.placeholder)}"]`
           )
-        ).filter(
-          isVisible
-        );
+        ).filter(isVisible);
 
-      if (
-        matches.length === 1
-      ) {
+      if (matches.length === 1) {
         return matches[0];
       }
     }
@@ -396,27 +336,16 @@
     /*
      * Final fallback.
      */
-    return (
-      elements[field?.index] ||
-      null
-    );
+    return elements[field?.index] || null;
   }
 
-  function setNativeValue(
-    element,
-    value
-  ) {
+  function setNativeValue(element, value) {
     const prototype =
-      element instanceof
-      HTMLTextAreaElement
-        ? HTMLTextAreaElement
-            .prototype
-        : element instanceof
-          HTMLSelectElement
-          ? HTMLSelectElement
-              .prototype
-          : HTMLInputElement
-              .prototype;
+      element instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : element instanceof HTMLSelectElement
+          ? HTMLSelectElement.prototype
+          : HTMLInputElement.prototype;
 
     const descriptor =
       Object.getOwnPropertyDescriptor(
@@ -424,22 +353,14 @@
         "value"
       );
 
-    if (
-      descriptor?.set
-    ) {
-      descriptor.set.call(
-        element,
-        value
-      );
+    if (descriptor?.set) {
+      descriptor.set.call(element, value);
     } else {
-      element.value =
-        value;
+      element.value = value;
     }
   }
 
-  function dispatchEvents(
-    element
-  ) {
+  function dispatchEvents(element) {
     element.dispatchEvent(
       new Event("input", {
         bubbles: true,
@@ -462,54 +383,82 @@
     );
   }
 
-  function getValue(
-    element
-  ) {
-    return normalizeText(
-      element.value
-    );
+  function getValue(element) {
+    if (
+      element.type === "radio" ||
+      element.type === "checkbox"
+    ) {
+      return element.checked
+        ? "true"
+        : "false";
+    }
+
+    return normalizeText(element.value);
   }
 
-  function valuesMatch(
-    actual,
-    expected
-  ) {
+  function normalizeBoolean(value) {
+    const normalized = normalizeText(value).toLowerCase();
+
+    if (
+      [
+        "true",
+        "yes",
+        "y",
+        "1",
+        "checked",
+        "on"
+      ].includes(normalized)
+    ) {
+      return true;
+    }
+
+    if (
+      [
+        "false",
+        "no",
+        "n",
+        "0",
+        "unchecked",
+        "off"
+      ].includes(normalized)
+    ) {
+      return false;
+    }
+
+    return null;
+  }
+
+  function valuesMatch(actual, expected) {
     return (
-      normalizeText(
-        actual
-      ).toLowerCase() ===
-      normalizeText(
-        expected
-      ).toLowerCase()
+      normalizeText(actual).toLowerCase() ===
+      normalizeText(expected).toLowerCase()
     );
   }
 
-  function fillSelect(
-    element,
-    value
-  ) {
+  function booleanValuesMatch(actual, expected) {
+    const expectedBoolean =
+      normalizeBoolean(expected);
+
+    if (expectedBoolean === null) {
+      return false;
+    }
+
+    return Boolean(actual) === expectedBoolean;
+  }
+
+  function fillSelect(element, value) {
     const target =
-      normalizeText(
-        value
-      ).toLowerCase();
+      normalizeText(value).toLowerCase();
 
     const option =
-      Array.from(
-        element.options
-      ).find(
+      Array.from(element.options).find(
         (item) =>
-          normalizeText(
-            item.value
-          ).toLowerCase() ===
+          normalizeText(item.value).toLowerCase() ===
           target
       ) ||
-      Array.from(
-        element.options
-      ).find(
+      Array.from(element.options).find(
         (item) =>
-          normalizeText(
-            item.textContent
-          ).toLowerCase() ===
+          normalizeText(item.textContent).toLowerCase() ===
           target
       );
 
@@ -525,9 +474,182 @@
     return true;
   }
 
-  async function fillField(
-    field
+  function getRadioGroup(element) {
+    if (element.type !== "radio") {
+      return [element];
+    }
+
+    const name =
+      element.getAttribute("name");
+
+    if (!name) {
+      return [element];
+    }
+
+    return Array.from(
+      document.querySelectorAll(
+        `input[type="radio"][name="${CSS.escape(name)}"]`
+      )
+    ).filter(isVisible);
+  }
+
+  function getOptionText(element) {
+    const label = getLabelText(element);
+
+    if (label) {
+      return label;
+    }
+
+    return normalizeText(
+      element.value
+    );
+  }
+
+  function findMatchingRadio(
+    element,
+    expected
   ) {
+    const group =
+      getRadioGroup(element);
+
+    const target =
+      normalizeText(expected).toLowerCase();
+
+    /*
+     * First match the actual option value.
+     */
+    let match = group.find(
+      (radio) =>
+        normalizeText(radio.value).toLowerCase() ===
+        target
+    );
+
+    if (match) {
+      return match;
+    }
+
+    /*
+     * Then match the visible label.
+     */
+    match = group.find(
+      (radio) =>
+        normalizeText(
+          getOptionText(radio)
+        ).toLowerCase() === target
+    );
+
+    if (match) {
+      return match;
+    }
+
+    /*
+     * Handle common boolean answers such as:
+     * Yes / No
+     * True / False
+     */
+    const expectedBoolean =
+      normalizeBoolean(expected);
+
+    if (expectedBoolean !== null) {
+      const candidates = group.filter(
+        (radio) => {
+          const text =
+            normalizeText(
+              getOptionText(radio)
+            ).toLowerCase();
+
+          if (expectedBoolean) {
+            return [
+              "yes",
+              "true",
+              "y",
+              "1"
+            ].includes(text);
+          }
+
+          return [
+            "no",
+            "false",
+            "n",
+            "0"
+          ].includes(text);
+        }
+      );
+
+      if (candidates.length === 1) {
+        return candidates[0];
+      }
+    }
+
+    return null;
+  }
+
+  function fillRadio(
+    element,
+    value
+  ) {
+    const target =
+      findMatchingRadio(
+        element,
+        value
+      );
+
+    if (!target) {
+      return {
+        success: false,
+        reason:
+          "Matching radio option not found"
+      };
+    }
+
+    const group =
+      getRadioGroup(target);
+
+    group.forEach((radio) => {
+      if (radio !== target && radio.checked) {
+        radio.click();
+      }
+    });
+
+    if (!target.checked) {
+      target.click();
+    }
+
+    return {
+      success: true,
+      element: target
+    };
+  }
+
+  function fillCheckbox(
+    element,
+    value
+  ) {
+    const expected =
+      normalizeBoolean(value);
+
+    if (expected === null) {
+      return {
+        success: false,
+        reason:
+          "Checkbox value must be Yes/No or true/false"
+      };
+    }
+
+    if (
+      Boolean(element.checked) !==
+      expected
+    ) {
+      element.click();
+    }
+
+    return {
+      success: true,
+      element
+    };
+  }
+
+  async function fillField(field) {
     const value =
       field?.valueToFill;
 
@@ -537,19 +659,16 @@
       value === ""
     ) {
       return {
-        index:
-          field?.index,
+        index: field?.index,
 
         mappedKey:
           field?.mappedKey,
 
         success: false,
 
-        status:
-          "skipped",
+        status: "skipped",
 
-        reason:
-          "No value supplied"
+        reason: "No value supplied"
       };
     }
 
@@ -558,64 +677,272 @@
 
     if (!element) {
       return {
-        index:
-          field.index,
+        index: field.index,
 
         mappedKey:
           field.mappedKey,
 
         success: false,
 
-        status:
-          "failed",
+        status: "failed",
 
-        reason:
-          "Field not found"
+        reason: "Field not found"
+      };
+    }
+
+    if (element.disabled) {
+      return {
+        index: field.index,
+
+        mappedKey:
+          field.mappedKey,
+
+        success: false,
+
+        status: "skipped",
+
+        reason: "Field is disabled"
       };
     }
 
     if (
-      element.disabled
+      element.readOnly &&
+      element.type !== "radio" &&
+      element.type !== "checkbox"
     ) {
       return {
-        index:
-          field.index,
+        index: field.index,
 
         mappedKey:
           field.mappedKey,
 
         success: false,
 
-        status:
-          "skipped",
+        status: "skipped",
 
-        reason:
-          "Field is disabled"
-      };
-    }
-
-    if (
-      element.readOnly
-    ) {
-      return {
-        index:
-          field.index,
-
-        mappedKey:
-          field.mappedKey,
-
-        success: false,
-
-        status:
-          "skipped",
-
-        reason:
-          "Field is read-only"
+        reason: "Field is read-only"
       };
     }
 
     const expected =
       String(value);
+
+    /*
+     * Radio handling.
+     */
+    if (element.type === "radio") {
+      const target =
+        findMatchingRadio(
+          element,
+          expected
+        );
+
+      if (!target) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: false,
+
+          status: "failed",
+
+          reason:
+            "Matching radio option not found"
+        };
+      }
+
+      if (target.checked) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: true,
+
+          status: "alreadyMatched",
+
+          value:
+            getOptionText(target)
+        };
+      }
+
+      const result =
+        fillRadio(
+          element,
+          expected
+        );
+
+      if (!result.success) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: false,
+
+          status: "failed",
+
+          reason: result.reason
+        };
+      }
+
+      dispatchEvents(
+        result.element
+      );
+
+      await new Promise(
+        (resolve) =>
+          setTimeout(resolve, 100)
+      );
+
+      if (!result.element.checked) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: false,
+
+          status:
+            "verificationFailed",
+
+          reason:
+            "Radio selection was not retained"
+        };
+      }
+
+      return {
+        index: field.index,
+
+        mappedKey:
+          field.mappedKey,
+
+        success: true,
+
+        status: "filled",
+
+        value:
+          getOptionText(
+            result.element
+          )
+      };
+    }
+
+    /*
+     * Checkbox handling.
+     */
+    if (element.type === "checkbox") {
+      const expectedBoolean =
+        normalizeBoolean(expected);
+
+      if (expectedBoolean === null) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: false,
+
+          status: "skipped",
+
+          reason:
+            "Checkbox requires Yes/No or true/false"
+        };
+      }
+
+      if (
+        Boolean(element.checked) ===
+        expectedBoolean
+      ) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: true,
+
+          status: "alreadyMatched",
+
+          value:
+            element.checked
+        };
+      }
+
+      const result =
+        fillCheckbox(
+          element,
+          expected
+        );
+
+      if (!result.success) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: false,
+
+          status: "failed",
+
+          reason: result.reason
+        };
+      }
+
+      dispatchEvents(
+        result.element
+      );
+
+      await new Promise(
+        (resolve) =>
+          setTimeout(resolve, 100)
+      );
+
+      if (
+        Boolean(
+          result.element.checked
+        ) !== expectedBoolean
+      ) {
+        return {
+          index: field.index,
+
+          mappedKey:
+            field.mappedKey,
+
+          success: false,
+
+          status:
+            "verificationFailed",
+
+          value:
+            result.element.checked,
+
+          reason:
+            "Checkbox state was not retained"
+        };
+      }
+
+      return {
+        index: field.index,
+
+        mappedKey:
+          field.mappedKey,
+
+        success: true,
+
+        status: "filled",
+
+        value:
+          result.element.checked
+      };
+    }
 
     const current =
       getValue(element);
@@ -627,19 +954,16 @@
       )
     ) {
       return {
-        index:
-          field.index,
+        index: field.index,
 
         mappedKey:
           field.mappedKey,
 
         success: true,
 
-        status:
-          "alreadyMatched",
+        status: "alreadyMatched",
 
-        value:
-          current
+        value: current
       };
     }
 
@@ -647,12 +971,10 @@
       preventScroll: true
     });
 
-    let filled =
-      false;
+    let filled = false;
 
     if (
-      element.tagName ===
-      "SELECT"
+      element.tagName === "SELECT"
     ) {
       filled =
         fillSelect(
@@ -670,16 +992,14 @@
 
     if (!filled) {
       return {
-        index:
-          field.index,
+        index: field.index,
 
         mappedKey:
           field.mappedKey,
 
         success: false,
 
-        status:
-          "failed",
+        status: "failed",
 
         reason:
           "Value could not be applied"
@@ -690,10 +1010,6 @@
       element
     );
 
-    /*
-     * Allow the page framework to process
-     * input/change events.
-     */
     await new Promise(
       (resolve) =>
         setTimeout(
@@ -712,8 +1028,7 @@
       )
     ) {
       return {
-        index:
-          field.index,
+        index: field.index,
 
         mappedKey:
           field.mappedKey,
@@ -723,8 +1038,7 @@
         status:
           "verificationFailed",
 
-        value:
-          actual,
+        value: actual,
 
         reason:
           "The page did not retain the supplied value"
@@ -732,19 +1046,16 @@
     }
 
     return {
-      index:
-        field.index,
+      index: field.index,
 
       mappedKey:
         field.mappedKey,
 
       success: true,
 
-      status:
-        "filled",
+      status: "filled",
 
-      value:
-        actual
+      value: actual
     };
   }
 
@@ -754,8 +1065,7 @@
     const results = [];
 
     for (
-      const field of
-        fields || []
+      const field of fields || []
     ) {
       try {
         const result =
@@ -763,21 +1073,17 @@
             field
           );
 
-        results.push(
-          result
-        );
+        results.push(result);
       } catch (error) {
         results.push({
-          index:
-            field?.index,
+          index: field?.index,
 
           mappedKey:
             field?.mappedKey,
 
           success: false,
 
-          status:
-            "failed",
+          status: "failed",
 
           reason:
             error.message

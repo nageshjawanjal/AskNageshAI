@@ -3,6 +3,7 @@ import Hero from "./components/Hero/Hero";
 import ChatContainer from "./components/Chat/ChatContainer";
 import Footer from "./components/Footer/Footer";
 import ResumePage from "./pages/Resume/ResumePage";
+import ExtensionTestLab from "./pages/ExtensionTestLab/ExtensionTestLab";
 
 import useChat from "./hooks/useChat";
 import useThinkingMessage from "./hooks/useThinkingMessage";
@@ -15,6 +16,17 @@ import "./App.css";
 import "./styles/uiPolish.css";
 
 function App() {
+  const isExtensionTestLab =
+    window.location.pathname === "/extension-test";
+
+  if (isExtensionTestLab) {
+    return (
+      <div className="app">
+        <ExtensionTestLab />
+      </div>
+    );
+  }
+
   const {
     message,
     setMessage,

@@ -315,7 +315,8 @@ function getSearchText(field) {
     field.name,
     field.id,
     field.ariaLabel,
-    field.nearbyText
+    field.nearbyText,
+    field.groupText
   ].filter(Boolean).join(" "));
 }
 
