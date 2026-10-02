@@ -235,6 +235,16 @@ function ResumeDocument({ data, theme, preview = false }) {
               </div>
             </ResumeSection>
 
+            <ResumeSection title="CERTIFICATIONS" main>
+              <div className="resume-entry-list">
+                {data.certifications?.content && (
+                  <ResumeBullets
+                    items={splitLines(data.certifications.content)}
+                  />
+                )}
+              </div>
+            </ResumeSection>
+
             <ResumeSection title="EDUCATION" main>
               <div className="resume-entry-list">
                 {data.education?.subsections?.map(item => {

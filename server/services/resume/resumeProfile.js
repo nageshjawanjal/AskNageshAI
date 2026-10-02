@@ -65,6 +65,7 @@ function getResumeProfile() {
     languages: getLanguages(),
     technicalFocus: getTechnicalFocus(),
     professionalDevelopment: getDevelopment(),
+    certifications: getSection('Certifications'),
   };
 }
 

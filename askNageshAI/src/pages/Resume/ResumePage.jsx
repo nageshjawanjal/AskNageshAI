@@ -14,7 +14,7 @@ function ResumePage() {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
-  const resumeLoadingMessage = useResumeLoadingMessage(loading);
+  const resumeLoadingMessage = useResumeLoadingMessage(loading, data?.name);
 
   useEffect(() => {
     getResume()

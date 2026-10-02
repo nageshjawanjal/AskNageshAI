@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
-export const RESUME_LOADING_MESSAGES = [
-  'Loading your resume...',
-  'Reviewing your professional experience...',
-  'Organizing your technical skills...',
-  'Preparing your AI experience...',
-  'Checking your education details...',
-  'Putting everything together...',
+const createResumeLoadingMessages = name => [
+  `Loading ${name}'s resume...`,
+  `Reviewing ${name}'s professional experience...`,
+  `Organizing ${name}'s technical skills...`,
+  `Preparing ${name}'s AI experience...`,
+  `Checking ${name}'s education details...`,
+  `Putting everything together...`,
   'Almost ready...',
 ];
 
@@ -20,14 +20,20 @@ const MESSAGE_DURATIONS = [
   4000,
 ];
 
-function useResumeLoadingMessage(isLoading) {
+function useResumeLoadingMessage(isLoading, name = 'your') {
+  const resumeOwner = name
+    ? name.split(' ')[0]
+    : 'your';
+
+  const messages = createResumeLoadingMessages(resumeOwner);
+
   const [message, setMessage] = useState(
-    RESUME_LOADING_MESSAGES[0]
+    messages[0]
   );
 
   useEffect(() => {
     if (!isLoading) {
-      setMessage(RESUME_LOADING_MESSAGES[0]);
+      setMessage(messages[0]);
       return undefined;
     }
 
@@ -37,10 +43,10 @@ function useResumeLoadingMessage(isLoading) {
     const showNextMessage = () => {
       messageIndex =
         (messageIndex + 1) %
-        RESUME_LOADING_MESSAGES.length;
+        messages.length;
 
       setMessage(
-        RESUME_LOADING_MESSAGES[messageIndex]
+        messages[messageIndex]
       );
 
       timerId = window.setTimeout(
@@ -57,7 +63,7 @@ function useResumeLoadingMessage(isLoading) {
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [isLoading]);
+  }, [isLoading, name]);
 
   return message;
 }
