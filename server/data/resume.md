@@ -274,8 +274,13 @@ His hands-on AI experience includes:
 
 ## Certifications
 
-- **AI Certification:** Completed
-- **GitHub Copilot Certification:** Completed
+### AI Advance Academy — AI Fluent
+
+- **Completed:** November 12, 2025
+
+### GitHub Copilot Prompting
+
+- **Completed:** November 2025
 
 ## Education
 

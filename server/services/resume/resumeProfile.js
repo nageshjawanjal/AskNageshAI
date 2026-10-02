@@ -5,6 +5,7 @@ const { getSkills } = require('./skills');
 const { getLanguages } = require('./languages');
 const { getProjects } = require('./projects');
 const { getProfessionalExperience } = require('./resumeExperience');
+const { getCertifications } = require('./certifications');
 
 function getField(content, field) {
   const match = String(content || '').match(
@@ -65,7 +66,7 @@ function getResumeProfile() {
     languages: getLanguages(),
     technicalFocus: getTechnicalFocus(),
     professionalDevelopment: getDevelopment(),
-    certifications: getSection('Certifications'),
+    certifications: getCertifications(),
   };
 }
 

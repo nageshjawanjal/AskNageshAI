@@ -237,11 +237,39 @@ function ResumeDocument({ data, theme, preview = false }) {
 
             <ResumeSection title="CERTIFICATIONS" main>
               <div className="resume-entry-list">
-                {data.certifications?.content && (
-                  <ResumeBullets
-                    items={splitLines(data.certifications.content)}
-                  />
-                )}
+                {(() => {
+                  const certificationItems =
+                    data.certifications?.subsections?.length
+                      ? data.certifications.subsections
+                      : data.professionalDevelopment?.filter(item =>
+                          /AI Advance Academy|GitHub Copilot/i.test(
+                            item.title
+                          )
+                        ) || [];
+
+                  return certificationItems.map(item => {
+                    const lines = splitLines(item.content);
+
+                    const completed =
+                      lines
+                        .find(line => /completed:/i.test(line))
+                        ?.replace(/^.*?completed:\s*/i, '')
+                        .replace(/^\*+|\*+$/g, '')
+                        .trim() || '';
+
+                    return (
+                      <ResumeTimelineEntry
+                        key={item.heading || item.title}
+                        title={item.heading || item.title}
+                        period={completed}
+                      >
+                        <p className="resume-entry-detail">
+                          <strong>Status:</strong> Completed
+                        </p>
+                      </ResumeTimelineEntry>
+                    );
+                  });
+                })()}
               </div>
             </ResumeSection>
 
