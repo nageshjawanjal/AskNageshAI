@@ -271,6 +271,12 @@ His hands-on AI experience includes:
 
 - Secure API Integration
 
+
+## Certifications
+
+- **AI Certification:** Completed
+- **GitHub Copilot Certification:** Completed
+
 ## Education
 
 ### Master of Computer Applications (MCA)
