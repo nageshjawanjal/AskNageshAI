@@ -6,6 +6,7 @@ import { downloadResumePdf } from '../../services/resumePdfService';
 import ResumeDocument from '../../components/Resume/ResumeDocument';
 import ResumeThemeModal from '../../components/Resume/ResumeThemeModal';
 import ResumeToolbar from '../../components/Resume/ResumeToolbar';
+import { RESUME_OWNER } from '../../config/resumeOwner';
 
 function ResumePage() {
   const [data, setData] = useState(null);
@@ -14,7 +15,10 @@ function ResumePage() {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
-  const resumeLoadingMessage = useResumeLoadingMessage(loading, data?.name);
+  const resumeLoadingMessage = useResumeLoadingMessage(
+    loading,
+    data?.name || RESUME_OWNER.firstName
+  );
 
   useEffect(() => {
     getResume()
