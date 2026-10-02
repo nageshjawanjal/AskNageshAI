@@ -20,10 +20,10 @@ const MESSAGE_DURATIONS = [
   4000,
 ];
 
-function useResumeLoadingMessage(isLoading, name = 'your') {
-  const resumeOwner = name
-    ? name.split(' ')[0]
-    : 'your';
+function useResumeLoadingMessage(isLoading, name = 'Nagesh') {
+  const resumeOwner = name?.trim()
+    ? name.trim().split(/\s+/)[0]
+    : 'Nagesh';
 
   const messages = createResumeLoadingMessages(resumeOwner);
 
