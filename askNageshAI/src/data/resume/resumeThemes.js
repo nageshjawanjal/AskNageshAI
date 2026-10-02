@@ -21,6 +21,6 @@ export const SECONDARY_COLORS = [
 ];
 
 export const DEFAULT_RESUME_THEME = {
-  primary: '#1F3A5F',
+  primary: '#173B5E',
   secondary: '#FFFFFF',
 };
