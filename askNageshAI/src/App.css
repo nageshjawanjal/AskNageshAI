@@ -2974,3 +2974,10 @@ footer,
 .resume-document:not(.resume-document--preview) .resume-section--main:last-child .resume-entry:last-child {
   padding-bottom: 0;
 }
+
+
+/* Align certification timeline spacing with Education */
+.resume-document:not(.resume-document--preview)
+.resume-certification-list .resume-entry:not(:last-child) {
+  padding-bottom: 4px;
+}

@@ -236,7 +236,7 @@ function ResumeDocument({ data, theme, preview = false }) {
             </ResumeSection>
 
             <ResumeSection title="CERTIFICATIONS" main>
-              <div className="resume-entry-list">
+              <div className="resume-entry-list resume-certification-list">
                 {(() => {
                   const certificationItems =
                     data.certifications?.subsections?.length

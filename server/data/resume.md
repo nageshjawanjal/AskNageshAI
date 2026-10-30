@@ -10,17 +10,19 @@
 
 ## Professional Profile
 
-Nagesh Eknath Jaunjal is a Senior React Developer / Senior React Engineer with 7+ years of experience building scalable and production-ready web applications across enterprise, fintech, marketplace, and reinsurance domains.
+Nagesh Eknath Jaunjal is a Senior Software Engineer / Senior React Developer with 7+ years of experience building scalable and production-ready web applications across enterprise, fintech, marketplace, and reinsurance domains.
 
-He specializes in modern frontend development, scalable UI architecture, state management, API integration, frontend performance optimization, reusable component design, and maintainable application architecture.
+He specializes in modern frontend development, scalable UI architecture, micro-frontend architecture, state management, API integration, frontend performance optimization, reusable component design, and maintainable application architecture.
 
-His experience includes ReactJS, JavaScript, TypeScript, GraphQL, REST APIs, Zustand, Redux, Azure DevOps, Firebase, Node.js, and MySQL.
+His experience includes ReactJS, JavaScript, TypeScript, GraphQL, REST APIs, Zustand, Redux, Node.js, Express.js, SQL, MySQL, NoSQL, Jest, Git, GitHub, Microsoft Azure DevOps, and CI/CD.
 
-He currently contributes to a digital underwriting platform in the reinsurance domain, working primarily with ReactJS, GraphQL, and Azure DevOps.
+He has experience working with enterprise application architectures, including microservices-based systems and micro-frontend approaches, along with frontend and backend integration.
 
-Alongside his core software engineering experience, Nagesh is actively developing practical AI-powered applications and exploring modern LLM integration patterns. He has hands-on experience integrating OpenAI and Google Gemini APIs, implementing streaming AI responses, building resume-based retrieval, and developing conversational AI experiences.
+He currently contributes to a digital underwriting platform in the reinsurance domain, working primarily with ReactJS, GraphQL, Git, Jest, and Azure DevOps.
 
-He also uses AI-assisted development tools, including GitHub Copilot and GitHub Copilot Agent, to improve development productivity, code quality, and delivery speed.
+Alongside his core software engineering experience, Nagesh is actively developing practical AI-powered applications and exploring modern LLM integration patterns. His hands-on experience includes integrating OpenAI and Google Gemini APIs, implementing streaming AI responses, building resume-based retrieval, developing conversational AI experiences, and implementing local LLM workflows using Ollama.
+
+He also uses AI-assisted development tools, including GitHub Copilot and GitHub Copilot Agent. He has created custom Copilot actions and workflows to support requirements gathering, software development, and testing, improving development productivity and delivery efficiency.
 
 ## Professional Experience
 
@@ -43,9 +45,11 @@ He also uses AI-assisted development tools, including GitHub Copilot and GitHub 
 - Optimized data flow, rendering strategies, and frontend performance for data-intensive workflows.
 - Collaborated with backend teams to define effective API integration strategies.
 - Contributed to CI/CD pipelines and stable production releases using Azure DevOps and Azure Pipelines.
+- Used Jest for unit testing and improving frontend code reliability.
+- Used Git and GitHub for source control, collaboration, and code management.
 - Delivered production-ready UI features aligned with business requirements and delivery timelines.
 - Participated in code improvements, refactoring, maintainability, and application stability initiatives.
-- Used AI-assisted development tools to improve development efficiency, code quality, and implementation speed.
+- Used AI-assisted development tools and custom GitHub Copilot workflows to support requirements analysis, implementation, and testing.
 
 ### Cook My Grub
 
@@ -119,7 +123,7 @@ He also uses AI-assisted development tools, including GitHub Copilot and GitHub 
 - **Status:** V1.1 — In Progress
 - **Frontend:** ReactJS
 - **Backend:** Node.js, Express
-- **AI:** OpenAI, Google Gemini
+- **AI:** OpenAI, Google Gemini, Ollama
 - **Streaming:** Server-Sent Events (SSE)
 - **Deployment:** Vercel, Render
 
@@ -138,24 +142,28 @@ Instead of relying only on a traditional resume, visitors can ask questions abou
 - Added section-aware retrieval for areas such as professional experience, skills, education, and AI experience.
 - Designed conversational follow-up interactions to make the experience more natural.
 - Implemented structured AI responses designed to present information in a professional document-style format.
+- Implemented and experimented with locally hosted LLMs using Ollama.
+- Explored local LLM execution and integration patterns for AI-powered application workflows.
 - Added input validation, CORS controls, security headers, and rate limiting for the public-facing application.
 - Designed the application with a clear separation between frontend, backend, AI integration, and knowledge-source layers.
 - Currently expanding the project toward smarter conversational context, improved retrieval, and an intelligent resume management workflow.
 
 ## AI Experience
 
-Nagesh's AI experience is focused on practical AI application development, LLM integration, and AI-assisted software engineering rather than machine learning research.
+Nagesh's AI experience is focused on practical AI application development, LLM integration, local LLM implementation, and AI-assisted software engineering rather than machine learning research.
 
 His hands-on AI experience includes:
 
 - Integrating OpenAI APIs into web applications.
 - Integrating Google Gemini APIs into web applications.
+- Implementing and experimenting with local LLMs using Ollama.
 - Building AI-powered application workflows with React and Node.js.
 - Implementing streaming LLM responses using Server-Sent Events (SSE).
 - Working with prompt engineering for application-specific AI behavior.
 - Building resume-based context retrieval for AI responses.
 - Designing conversational experiences with follow-up interactions.
 - Using AI-assisted development tools such as GitHub Copilot and GitHub Copilot Agent.
+- Creating custom GitHub Copilot actions and workflows for requirements gathering, software development, and testing.
 - Exploring practical patterns for integrating LLM capabilities into existing web applications.
 - Building and continuously improving Ask Nagesh AI as a practical AI application project.
 
@@ -170,6 +178,7 @@ His hands-on AI experience includes:
 - TypeScript
 - Responsive web application development
 - Scalable UI architecture
+- Micro-frontend architecture
 - Reusable component architecture
 - Frontend performance optimization
 - Code refactoring and maintainability
@@ -182,21 +191,32 @@ His hands-on AI experience includes:
 - Redux Thunk
 - Redux Saga
 
-### API and Backend
+### API and Backend Development
 
 - GraphQL
 - REST APIs
 - API-driven architecture
 - Node.js
 - Express.js
+- Microservices architecture
+- Backend and frontend integration
 - Firebase
 - Cloud Functions
+
+### Databases
+
+- SQL
 - MySQL
+- NoSQL
+- Database integration
+- Data-driven application development
 
 ### AI and LLM Integration
 
 - OpenAI API
 - Google Gemini API
+- Ollama
+- Local LLM implementation
 - LLM application integration
 - Prompt engineering
 - AI-powered application development
@@ -207,24 +227,22 @@ His hands-on AI experience includes:
 - AI-assisted software development
 - GitHub Copilot
 - GitHub Copilot Agent
+- Custom GitHub Copilot actions and workflows
+- AI-assisted requirements gathering
+- AI-assisted software development and testing
 
 ### Version Control & CI/CD
 
 - Git
-
 - GitHub
-
 - Azure DevOps
-
 - Azure Pipelines
-
 - CI/CD
-
 - GitHub Actions (familiarity)
 
 ### Engineering and DevOps
 
-- Azure DevOps
+- Microsoft Azure DevOps
 - Azure Pipelines
 - CI/CD
 - Jest
@@ -233,12 +251,14 @@ His hands-on AI experience includes:
 - API integration
 - Application performance optimization
 - Code quality and maintainability
+- Microservices-based application integration
 
 ### Testing
 
 - Jest
-
 - Unit Testing
+- Frontend component testing
+- Test-driven development concepts
 
 ### Integrations
 
@@ -248,29 +268,23 @@ His hands-on AI experience includes:
 - Real-time system integrations
 - AI service integrations
 - API-driven integrations
-
 - SharePoint
 
 ### Documentation & Collaboration
 
 - Technical Documentation
-
 - API Documentation
+- Requirements Analysis
+- Cross-functional Collaboration
 
 ### Security
 
 - Authentication
-
 - Input Validation
-
 - CORS
-
 - Security Headers
-
 - Rate Limiting
-
 - Secure API Integration
-
 
 ## Certifications
 
@@ -323,15 +337,22 @@ His strongest technical areas are:
 
 - React-based frontend architecture
 - TypeScript and modern JavaScript development
+- Micro-frontend architecture
 - State management
 - GraphQL and REST API integration
+- Microservices integration
+- SQL and NoSQL database integration
+- Jest and unit testing
+- Git-based source control
+- Azure DevOps and CI/CD
 - Performance optimization
 - Enterprise UI development
 - Reusable and maintainable component architecture
 - Node.js application development
 - AI application development and LLM integration
-- AI-assisted software development
+- Local LLM implementation using Ollama
+- Custom GitHub Copilot actions and AI-assisted software engineering
 
 ## Current Technology Stack
 
-ReactJS | React Router | TypeScript | JavaScript (ES6+) | GraphQL | REST APIs | Zustand | Redux | Jest | Git | GitHub | Node.js | Express.js | OpenAI | Google Gemini | Server-Sent Events (SSE) | Azure DevOps | Azure Pipelines | SharePoint | Firebase | MySQL
+ReactJS | React Router | TypeScript | JavaScript (ES6+) | GraphQL | REST APIs | Zustand | Redux | Jest | Unit Testing | Git | GitHub | Node.js | Express.js | Microservices | Micro-frontend | SQL | MySQL | NoSQL | OpenAI | Google Gemini | Ollama | GitHub Copilot | GitHub Copilot Agent | Server-Sent Events (SSE) | Azure DevOps | Azure Pipelines | SharePoint | Firebase
